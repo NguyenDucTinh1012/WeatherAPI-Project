@@ -22,13 +22,11 @@ builder.Services.AddHttpClient<IWeatherService, WeatherService>(client =>
 
 builder.Services.AddMemoryCache();
 
-builder.Services.AddHttpClient<ILocationSearchService, OpenStreetMapLocationSearchService>(
+builder.Services.AddHttpClient<ILocationSearchService, OpenMeteoLocationSearchService>(
     client =>
     {
-        client.BaseAddress = new Uri("https://nominatim.openstreetmap.org/");
+        client.BaseAddress = new Uri("https://geocoding-api.open-meteo.com/v1/");
         client.Timeout = TimeSpan.FromSeconds(15);
-        client.DefaultRequestHeaders.UserAgent.ParseAdd(
-            "WeatherAPI-Project/1.0 (+https://github.com/NguyenDucTinh1012/WeatherAPI-Project)");
         client.DefaultRequestHeaders.AcceptLanguage.ParseAdd("vi");
     });
 

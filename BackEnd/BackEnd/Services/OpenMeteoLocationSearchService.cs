@@ -6,26 +6,23 @@ using Microsoft.Extensions.Caching.Memory;
 
 namespace BackEnd.Services;
 
-public sealed class OpenStreetMapLocationSearchService : ILocationSearchService
+public sealed class OpenMeteoLocationSearchService : ILocationSearchService
 {
-    private static readonly SemaphoreSlim NominatimRequestGate = new(1, 1);
-    private static DateTimeOffset _lastNominatimRequest = DateTimeOffset.MinValue;
     private static readonly TimeSpan CacheDuration = TimeSpan.FromDays(7);
-    private static readonly TimeSpan MinimumNominatimInterval = TimeSpan.FromSeconds(1);
-    private const int ResultLimit = 5;
+    private const int ResultLimit = 10;
 
-    private readonly HttpClient _nominatimClient;
+    private readonly HttpClient _geocodingClient;
     private readonly IHttpClientFactory _httpClientFactory;
     private readonly IConfiguration _configuration;
     private readonly IMemoryCache _memoryCache;
 
-    public OpenStreetMapLocationSearchService(
-        HttpClient nominatimClient,
+    public OpenMeteoLocationSearchService(
+        HttpClient geocodingClient,
         IHttpClientFactory httpClientFactory,
         IConfiguration configuration,
         IMemoryCache memoryCache)
     {
-        _nominatimClient = nominatimClient;
+        _geocodingClient = geocodingClient;
         _httpClientFactory = httpClientFactory;
         _configuration = configuration;
         _memoryCache = memoryCache;
@@ -49,7 +46,7 @@ public sealed class OpenStreetMapLocationSearchService : ILocationSearchService
             return cachedResults ?? Array.Empty<LocationSearchResultDTO>();
         }
 
-        var results = await SearchOpenStreetMapAsync(
+        var results = await SearchOpenMeteoAsync(
             normalizedQuery,
             cancellationToken);
 
@@ -64,64 +61,59 @@ public sealed class OpenStreetMapLocationSearchService : ILocationSearchService
         return results;
     }
 
-    private async Task<IReadOnlyList<LocationSearchResultDTO>> SearchOpenStreetMapAsync(
+    private async Task<IReadOnlyList<LocationSearchResultDTO>> SearchOpenMeteoAsync(
         string query,
         CancellationToken cancellationToken)
     {
-        await NominatimRequestGate.WaitAsync(cancellationToken);
-        try
+        var countryRestriction = IsAdministrativeVietnamQuery(query)
+            ? "&countryCode=VN"
+            : string.Empty;
+        var requestUri =
+            $"search?name={Uri.EscapeDataString(query)}" +
+            $"&count={ResultLimit}&language=vi&format=json" +
+            countryRestriction;
+        using var response = await _geocodingClient.GetAsync(
+            requestUri,
+            cancellationToken);
+        if (!response.IsSuccessStatusCode)
         {
-            var elapsed = DateTimeOffset.UtcNow - _lastNominatimRequest;
-            var remainingDelay = MinimumNominatimInterval - elapsed;
-            if (remainingDelay > TimeSpan.Zero)
-            {
-                await Task.Delay(remainingDelay, cancellationToken);
-            }
-
-            var countryRestriction = IsAdministrativeVietnamQuery(query)
-                ? "&countrycodes=vn"
-                : string.Empty;
-            var requestUri =
-                "search?format=jsonv2&addressdetails=1&limit=5" +
-                $"&accept-language=vi&q={Uri.EscapeDataString(query)}" +
-                countryRestriction;
-
-            _lastNominatimRequest = DateTimeOffset.UtcNow;
-            using var response = await _nominatimClient.GetAsync(
-                requestUri,
-                cancellationToken);
-            if (!response.IsSuccessStatusCode)
-            {
-                throw new HttpRequestException(
-                    $"Nominatim returned HTTP {(int)response.StatusCode}.",
-                    null,
-                    response.StatusCode);
-            }
-
-            await using var content = await response.Content.ReadAsStreamAsync(
-                cancellationToken);
-            using var document = await JsonDocument.ParseAsync(
-                content,
-                cancellationToken: cancellationToken);
-
-            if (document.RootElement.ValueKind != JsonValueKind.Array)
-            {
-                throw new JsonException(
-                    "Nominatim returned an unexpected response.");
-            }
-
-            return document.RootElement
-                .EnumerateArray()
-                .Select(MapNominatimResult)
-                .Where(result => result is not null)
-                .Select(result => result!)
-                .Take(ResultLimit)
-                .ToArray();
+            throw new HttpRequestException(
+                $"Open-Meteo Geocoding returned HTTP {(int)response.StatusCode}.",
+                null,
+                response.StatusCode);
         }
-        finally
+
+        await using var content = await response.Content.ReadAsStreamAsync(
+            cancellationToken);
+        using var document = await JsonDocument.ParseAsync(
+            content,
+            cancellationToken: cancellationToken);
+
+        if (document.RootElement.ValueKind != JsonValueKind.Object)
         {
-            NominatimRequestGate.Release();
+            throw new JsonException(
+                "Open-Meteo Geocoding returned an unexpected response.");
         }
+
+        if (!document.RootElement.TryGetProperty("results", out var locations)
+            || locations.ValueKind == JsonValueKind.Null)
+        {
+            return Array.Empty<LocationSearchResultDTO>();
+        }
+
+        if (locations.ValueKind != JsonValueKind.Array)
+        {
+            throw new JsonException(
+                "Open-Meteo Geocoding returned an unexpected results value.");
+        }
+
+        return locations
+            .EnumerateArray()
+            .Select(MapOpenMeteoResult)
+            .Where(result => result is not null)
+            .Select(result => result!)
+            .Take(ResultLimit)
+            .ToArray();
     }
 
     private async Task<IReadOnlyList<LocationSearchResultDTO>> SearchGeoNamesAsync(
@@ -169,39 +161,41 @@ public sealed class OpenStreetMapLocationSearchService : ILocationSearchService
             .Select(MapGeoNamesResult)
             .Where(result => result is not null)
             .Select(result => result!)
-            .Take(ResultLimit)
+            .Take(5)
             .ToArray();
     }
 
-    private static LocationSearchResultDTO? MapNominatimResult(
+    private static LocationSearchResultDTO? MapOpenMeteoResult(
         JsonElement element)
     {
-        var latitude = ReadNumber(element, "lat");
-        var longitude = ReadNumber(element, "lon");
-        var displayName = ReadString(element, "display_name");
-        if (latitude is null || longitude is null
-            || string.IsNullOrWhiteSpace(displayName))
+        var latitude = ReadNumber(element, "latitude");
+        var longitude = ReadNumber(element, "longitude");
+        var name = ReadString(element, "name");
+        if (latitude is null || longitude is null || string.IsNullOrWhiteSpace(name))
         {
             return null;
         }
 
-        var name = ReadString(element, "name");
-        if (string.IsNullOrWhiteSpace(name))
+        var country = ReadString(element, "country");
+        var displayParts = new[]
         {
-            name = displayName.Split(',', 2)[0].Trim();
+            name,
+            ReadString(element, "admin1"),
+            ReadString(element, "admin2"),
+            ReadString(element, "admin3"),
+            ReadString(element, "admin4"),
+            country
         }
-
-        var country = element.TryGetProperty("address", out var address)
-            ? ReadString(address, "country")
-            : string.Empty;
+        .Where(part => !string.IsNullOrWhiteSpace(part))
+        .Distinct(StringComparer.CurrentCultureIgnoreCase);
 
         return new LocationSearchResultDTO(
             name,
-            displayName,
+            string.Join(", ", displayParts),
             country,
             latitude.Value,
             longitude.Value,
-            "OpenStreetMap");
+            "Open-Meteo");
     }
 
     private static LocationSearchResultDTO? MapGeoNamesResult(

@@ -27,16 +27,13 @@ fontend/       React + Vite
 - Thời tiết hiện tại: **OpenWeather**; cần có cấu hình
   `OpenWeather:ApiKey` ở backend.
 - Dự báo 7 ngày và theo giờ: **Open-Meteo**.
-- Tìm địa điểm: **OpenStreetMap Nominatim**, không cần Google Maps API key,
-  billing hoặc User Secrets. Backend giới hạn Nominatim một request mỗi giây
-  và cache kết quả trong 7 ngày.
+- Tìm địa điểm: **Open-Meteo Geocoding API**, không cần API key; backend cache
+  kết quả trong 7 ngày.
 - **GeoNames** là nguồn tìm kiếm dự phòng tùy chọn nếu backend được cấu hình
   `GeoNames:Username`.
 
-Độ phủ tìm kiếm phụ thuộc dữ liệu bản đồ. Nếu chưa tìm thấy thôn/tổ dân phố,
-hãy thử thêm xã/phường, huyện/quận và tỉnh/thành phố. Dữ liệu địa danh từ
-OpenStreetMap được ghi công theo
-[© OpenStreetMap contributors](https://www.openstreetmap.org/copyright).
+Độ phủ tìm kiếm phụ thuộc dữ liệu địa danh của nhà cung cấp. Nếu chưa tìm thấy
+thôn/tổ dân phố, hãy thử thêm xã/phường, huyện/quận và tỉnh/thành phố.
 
 ## Chạy ứng dụng trên Windows
 

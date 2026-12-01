@@ -1,9 +1,8 @@
 # Hướng dẫn chạy Backend và tìm địa điểm
 
-Backend dùng ASP.NET Core .NET 9. Tìm địa điểm sử dụng OpenStreetMap
-(Nominatim), không cần Google Maps API key, billing hoặc cấu hình User Secrets.
-Nếu Nominatim không có kết quả, backend có thể dùng GeoNames làm nguồn dự phòng
-khi đã cấu hình username GeoNames; cấu hình này không bắt buộc.
+Backend dùng ASP.NET Core .NET 9. Tìm địa điểm sử dụng Open-Meteo Geocoding API,
+không cần API key. Nếu Open-Meteo không có kết quả, backend có thể dùng GeoNames
+làm nguồn dự phòng khi đã cấu hình username GeoNames; cấu hình này không bắt buộc.
 
 ## 1. Chạy Backend
 
@@ -51,25 +50,19 @@ có thể thử URL HTTP local `http://localhost:5038`.
 
 ## 3. Nguồn dữ liệu và giới hạn
 
-- **OpenStreetMap Nominatim** là nguồn tìm kiếm chính và hoạt động không cần
-  API key.
-- Backend giới hạn Nominatim tối đa một request mỗi giây và cache kết quả tìm
-  kiếm trong bộ nhớ 7 ngày. Ô tìm kiếm chỉ gửi request khi người dùng nhấn nút,
-  không gọi Nominatim autocomplete theo từng ký tự.
-- Nếu đã cấu hình `GeoNames:Username`, GeoNames được gọi khi Nominatim không có
-  kết quả. Nếu không cấu hình, tìm kiếm vẫn hoạt động bình thường qua
-  OpenStreetMap.
+- **Open-Meteo Geocoding API** là nguồn tìm kiếm chính và không cần API key.
+- Backend cache kết quả tìm kiếm trong bộ nhớ 7 ngày. Ô tìm kiếm chỉ gửi request
+  khi người dùng nhấn nút, không gọi API autocomplete theo từng ký tự.
+- Nếu đã cấu hình `GeoNames:Username`, GeoNames được gọi khi Open-Meteo không có
+  kết quả. Nếu không cấu hình, tìm kiếm vẫn hoạt động qua Open-Meteo.
 - Dữ liệu tùy thuộc độ phủ bản đồ/địa danh. Không thể đảm bảo mọi thôn, tổ dân
   phố hoặc địa chỉ nhỏ đều có dữ liệu. Hãy thử nhập thêm xã/phường, huyện/quận
   và tỉnh/thành phố. Tránh nhập thông tin cá nhân hoặc số nhà.
 
-Khi hiển thị địa danh từ OpenStreetMap, ứng dụng ghi công
-[© OpenStreetMap contributors](https://www.openstreetmap.org/copyright).
-
 ## 4. Dữ liệu thời tiết
 
 - Thời tiết hiện tại dùng OpenWeather và cần cấu hình `OpenWeather:ApiKey`.
-- Dự báo 7 ngày và theo giờ dùng Open-Meteo.
+- Dự báo 7 ngày/theo giờ và tìm kiếm địa điểm dùng Open-Meteo.
 - Google Places không còn được sử dụng cho tìm kiếm địa điểm.
 
 ## 5. Lỗi thường gặp
@@ -77,9 +70,9 @@ Khi hiển thị địa danh từ OpenStreetMap, ứng dụng ghi công
 ### Không tìm thấy địa điểm
 
 Thử thêm các cấp hành chính vào truy vấn, ví dụ:
-`thôn Cát Cát, xã Hoàng Liên, thị xã Sa Pa, Lào Cai`. Nominatim chỉ tìm được
-địa danh đã có dữ liệu trên OpenStreetMap; một số địa điểm có trên Google Maps
-nhưng chưa có trên OpenStreetMap có thể không xuất hiện.
+`thôn Cát Cát, xã Hoàng Liên, thị xã Sa Pa, Lào Cai`. Open-Meteo chỉ trả về
+địa danh có trong dữ liệu của nhà cung cấp; một số thôn/tổ dân phố có thể không
+xuất hiện.
 
 ### HTTP 502 hoặc timeout khi tìm kiếm
 

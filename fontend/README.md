@@ -46,13 +46,12 @@ Hướng dẫn cấu hình và xử lý lỗi backend nằm trong
 ## Tìm địa điểm
 
 Trang **Explore Cities** gửi truy vấn khi nhấn nút tìm kiếm, sau đó cho phép
-chọn một trong các kết quả. Tìm kiếm chính dùng OpenStreetMap Nominatim nên
-không cần Google Maps API key hoặc billing. GeoNames chỉ là nguồn dự phòng nếu
-backend được cấu hình username; xem thêm hướng dẫn trong README Backend.
+chọn một trong các kết quả. Tìm kiếm chính dùng Open-Meteo Geocoding API nên
+không cần API key. GeoNames chỉ là nguồn dự phòng nếu backend được cấu hình
+username; xem thêm hướng dẫn trong README Backend.
 
-Dữ liệu địa danh phụ thuộc độ phủ bản đồ. Nếu chưa tìm thấy thôn/tổ dân phố,
-hãy thử thêm xã/phường, huyện/quận và tỉnh/thành phố. Khi hiển thị địa danh từ
-OpenStreetMap, ứng dụng ghi công © OpenStreetMap contributors.
+Dữ liệu địa danh phụ thuộc độ phủ của nhà cung cấp. Nếu chưa tìm thấy thôn/tổ
+dân phố, hãy thử thêm xã/phường, huyện/quận và tỉnh/thành phố.
 
 ## Lệnh thường dùng
 

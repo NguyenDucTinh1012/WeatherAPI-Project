@@ -17,7 +17,7 @@ public sealed class LocationsController : ControllerBase
         _locationSearchService = locationSearchService;
     }
 
-    /// <summary>Searches OpenStreetMap and, when configured, GeoNames.</summary>
+    /// <summary>Searches Open-Meteo Geocoding and, when configured, GeoNames.</summary>
     [HttpGet("search")]
     [ProducesResponseType(typeof(WeatherResponseDTO<IReadOnlyList<LocationSearchResultDTO>>), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
