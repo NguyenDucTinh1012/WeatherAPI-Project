@@ -1,0 +1,182 @@
+{
+  "Version": 1,
+  "WorkspaceRootPath": "F:\\API_Weather\\BackEnd\\",
+  "Documents": [
+    {
+      "AbsoluteMoniker": "D:0:0:{6A348C67-83C1-41EB-8BA9-E12DD4F82EA2}|BackEnd\\BackEnd.csproj|f:\\api_weather\\backend\\backend\\appsettings.json||{90A6B3A7-C1A3-4009-A288-E2FF89E96FA0}",
+      "RelativeMoniker": "D:0:0:{6A348C67-83C1-41EB-8BA9-E12DD4F82EA2}|BackEnd\\BackEnd.csproj|solutionrelative:backend\\appsettings.json||{90A6B3A7-C1A3-4009-A288-E2FF89E96FA0}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{6A348C67-83C1-41EB-8BA9-E12DD4F82EA2}|BackEnd\\BackEnd.csproj|f:\\api_weather\\backend\\backend\\program.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{6A348C67-83C1-41EB-8BA9-E12DD4F82EA2}|BackEnd\\BackEnd.csproj|solutionrelative:backend\\program.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{6A348C67-83C1-41EB-8BA9-E12DD4F82EA2}|BackEnd\\BackEnd.csproj|f:\\api_weather\\backend\\backend\\controllers\\weatherforecastcontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{6A348C67-83C1-41EB-8BA9-E12DD4F82EA2}|BackEnd\\BackEnd.csproj|solutionrelative:backend\\controllers\\weatherforecastcontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{6A348C67-83C1-41EB-8BA9-E12DD4F82EA2}|BackEnd\\BackEnd.csproj|f:\\api_weather\\backend\\backend\\services\\weatherservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{6A348C67-83C1-41EB-8BA9-E12DD4F82EA2}|BackEnd\\BackEnd.csproj|solutionrelative:backend\\services\\weatherservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{6A348C67-83C1-41EB-8BA9-E12DD4F82EA2}|BackEnd\\BackEnd.csproj|f:\\api_weather\\backend\\backend\\dtos\\forecastweatherdto.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{6A348C67-83C1-41EB-8BA9-E12DD4F82EA2}|BackEnd\\BackEnd.csproj|solutionrelative:backend\\dtos\\forecastweatherdto.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{6A348C67-83C1-41EB-8BA9-E12DD4F82EA2}|BackEnd\\BackEnd.csproj|f:\\api_weather\\backend\\backend\\dtos\\weatherresponsedto.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{6A348C67-83C1-41EB-8BA9-E12DD4F82EA2}|BackEnd\\BackEnd.csproj|solutionrelative:backend\\dtos\\weatherresponsedto.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{6A348C67-83C1-41EB-8BA9-E12DD4F82EA2}|BackEnd\\BackEnd.csproj|f:\\api_weather\\backend\\backend\\services\\iweatherservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{6A348C67-83C1-41EB-8BA9-E12DD4F82EA2}|BackEnd\\BackEnd.csproj|solutionrelative:backend\\services\\iweatherservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{6A348C67-83C1-41EB-8BA9-E12DD4F82EA2}|BackEnd\\BackEnd.csproj|f:\\api_weather\\backend\\backend\\dtos\\currentweatherdto.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{6A348C67-83C1-41EB-8BA9-E12DD4F82EA2}|BackEnd\\BackEnd.csproj|solutionrelative:backend\\dtos\\currentweatherdto.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    }
+  ],
+  "DocumentGroupContainers": [
+    {
+      "Orientation": 0,
+      "VerticalTabListWidth": 256,
+      "DocumentGroups": [
+        {
+          "DockedWidth": 200,
+          "SelectedChildIndex": 4,
+          "Children": [
+            {
+              "$type": "Document",
+              "DocumentIndex": 1,
+              "Title": "Program.cs",
+              "DocumentMoniker": "F:\\API_Weather\\BackEnd\\BackEnd\\Program.cs",
+              "RelativeDocumentMoniker": "BackEnd\\Program.cs",
+              "ToolTip": "F:\\API_Weather\\BackEnd\\BackEnd\\Program.cs",
+              "RelativeToolTip": "BackEnd\\Program.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAIAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-01T03:14:10.741Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 4,
+              "Title": "ForecastWeatherDTO.cs",
+              "DocumentMoniker": "F:\\API_Weather\\BackEnd\\BackEnd\\DTOs\\ForecastWeatherDTO.cs",
+              "RelativeDocumentMoniker": "BackEnd\\DTOs\\ForecastWeatherDTO.cs",
+              "ToolTip": "F:\\API_Weather\\BackEnd\\BackEnd\\DTOs\\ForecastWeatherDTO.cs",
+              "RelativeToolTip": "BackEnd\\DTOs\\ForecastWeatherDTO.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAABAAAAA4AAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-01T03:03:01.423Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 3,
+              "Title": "WeatherService.cs",
+              "DocumentMoniker": "F:\\API_Weather\\BackEnd\\BackEnd\\Services\\WeatherService.cs",
+              "RelativeDocumentMoniker": "BackEnd\\Services\\WeatherService.cs",
+              "ToolTip": "F:\\API_Weather\\BackEnd\\BackEnd\\Services\\WeatherService.cs",
+              "RelativeToolTip": "BackEnd\\Services\\WeatherService.cs",
+              "ViewState": "AgIAAC8AAAAAAAAAAAAgwN8AAAABAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-01T03:02:19.669Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 2,
+              "Title": "WeatherForecastController.cs",
+              "DocumentMoniker": "F:\\API_Weather\\BackEnd\\BackEnd\\Controllers\\WeatherForecastController.cs",
+              "RelativeDocumentMoniker": "BackEnd\\Controllers\\WeatherForecastController.cs",
+              "ToolTip": "F:\\API_Weather\\BackEnd\\BackEnd\\Controllers\\WeatherForecastController.cs",
+              "RelativeToolTip": "BackEnd\\Controllers\\WeatherForecastController.cs",
+              "ViewState": "AgIAAEsAAAAAAAAAAAAYwJ8AAAAFAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-01T03:05:41.328Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 0,
+              "Title": "appsettings.json",
+              "DocumentMoniker": "F:\\API_Weather\\BackEnd\\BackEnd\\appsettings.json",
+              "RelativeDocumentMoniker": "BackEnd\\appsettings.json",
+              "ToolTip": "F:\\API_Weather\\BackEnd\\BackEnd\\appsettings.json",
+              "RelativeToolTip": "BackEnd\\appsettings.json",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAwAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001642|",
+              "WhenOpened": "2026-12-01T03:06:47.61Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Bookmark",
+              "Name": "ST:0:0:{e1b7d1f8-9b3c-49b1-8f4f-bfc63a88835d}"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 5,
+              "Title": "WeatherResponseDTO.cs",
+              "DocumentMoniker": "F:\\API_Weather\\BackEnd\\BackEnd\\DTOs\\WeatherResponseDTO.cs",
+              "RelativeDocumentMoniker": "BackEnd\\DTOs\\WeatherResponseDTO.cs",
+              "ToolTip": "F:\\API_Weather\\BackEnd\\BackEnd\\DTOs\\WeatherResponseDTO.cs",
+              "RelativeToolTip": "BackEnd\\DTOs\\WeatherResponseDTO.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAsAAAAFAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-01T03:03:09.357Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 6,
+              "Title": "IWeatherService.cs",
+              "DocumentMoniker": "F:\\API_Weather\\BackEnd\\BackEnd\\Services\\IWeatherService.cs",
+              "RelativeDocumentMoniker": "BackEnd\\Services\\IWeatherService.cs",
+              "ToolTip": "F:\\API_Weather\\BackEnd\\BackEnd\\Services\\IWeatherService.cs",
+              "RelativeToolTip": "BackEnd\\Services\\IWeatherService.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAABEAAAAFAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-01T03:02:06.787Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 7,
+              "Title": "CurrentWeatherDTO.cs",
+              "DocumentMoniker": "F:\\API_Weather\\BackEnd\\BackEnd\\DTOs\\CurrentWeatherDTO.cs",
+              "RelativeDocumentMoniker": "BackEnd\\DTOs\\CurrentWeatherDTO.cs",
+              "ToolTip": "F:\\API_Weather\\BackEnd\\BackEnd\\DTOs\\CurrentWeatherDTO.cs",
+              "RelativeToolTip": "BackEnd\\DTOs\\CurrentWeatherDTO.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAABgAAAAsAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-01T03:02:52.627Z",
+              "EditorCaption": ""
+            }
+          ]
+        },
+        {
+          "DockedWidth": 188,
+          "SelectedChildIndex": -1,
+          "Children": [
+            {
+              "$type": "Bookmark",
+              "Name": "ST:0:0:{3ae79031-e1bc-11d0-8f78-00a0c9110057}"
+            },
+            {
+              "$type": "Bookmark",
+              "Name": "ST:1768724038:0:{83107a3e-496a-485e-b455-16ddb978e55e}"
+            },
+            {
+              "$type": "Bookmark",
+              "Name": "ST:0:0:{40ea2e6b-2121-4bb8-a43e-c83c04b51041}"
+            },
+            {
+              "$type": "Bookmark",
+              "Name": "ST:1:0:{e8b06f52-6d01-11d2-aa7d-00c04f990343}"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
