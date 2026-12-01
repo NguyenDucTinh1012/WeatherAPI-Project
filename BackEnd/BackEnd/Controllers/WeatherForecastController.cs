@@ -21,7 +21,8 @@ namespace BackEnd.Controllers
         public async Task<IActionResult> GetCurrentWeather(
             [FromQuery] string? city,
             [FromQuery] double? lat,
-            [FromQuery] double? lon)
+            [FromQuery] double? lon,
+            CancellationToken cancellationToken)
         {
             try
             {
@@ -38,7 +39,9 @@ namespace BackEnd.Controllers
                     }
 
                     var result =
-                        await _weatherService.GetCurrentWeatherByCityAsync(city.Trim());
+                        await _weatherService.GetCurrentWeatherByCityAsync(
+                            city.Trim(),
+                            cancellationToken);
 
                     return StatusCode(result.StatusCode, result);
                 }
@@ -65,7 +68,7 @@ namespace BackEnd.Controllers
 
                 var coordinateResult =
                     await _weatherService.GetCurrentWeatherByCoordinatesAsync(
-                        lat.Value, lon.Value);
+                        lat.Value, lon.Value, cancellationToken);
 
                 return StatusCode(coordinateResult.StatusCode, coordinateResult);
             }
@@ -83,6 +86,14 @@ namespace BackEnd.Controllers
                 {
                     success = false,
                     message = ex.Message
+                });
+            }
+            catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
+            {
+                return StatusCode(504, new
+                {
+                    success = false,
+                    message = "Dịch vụ thời tiết phản hồi quá thời gian chờ. Hãy kiểm tra kết nối mạng và thử lại."
                 });
             }
             catch (HttpRequestException)
@@ -106,7 +117,8 @@ namespace BackEnd.Controllers
         // GET: api/weather/forecast?city=Hanoi
         [HttpGet("forecast")]
         public async Task<IActionResult> GetForecast(
-            [FromQuery] string? city)
+            [FromQuery] string? city,
+            CancellationToken cancellationToken)
         {
             if (string.IsNullOrWhiteSpace(city))
             {
@@ -120,7 +132,9 @@ namespace BackEnd.Controllers
             try
             {
                 var result =
-                    await _weatherService.GetForecastAsync(city.Trim());
+                    await _weatherService.GetForecastAsync(
+                        city.Trim(),
+                        cancellationToken);
 
                 return StatusCode(result.StatusCode, result);
             }
@@ -138,6 +152,108 @@ namespace BackEnd.Controllers
                 {
                     success = false,
                     message = ex.Message
+                });
+            }
+            catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
+            {
+                return StatusCode(504, new
+                {
+                    success = false,
+                    message = "Dịch vụ thời tiết phản hồi quá thời gian chờ. Hãy kiểm tra kết nối mạng và thử lại."
+                });
+            }
+            catch (HttpRequestException)
+            {
+                return StatusCode(502, new
+                {
+                    success = false,
+                    message = "Không thể lấy dự báo thời tiết."
+                });
+            }
+            catch (JsonException)
+            {
+                return StatusCode(502, new
+                {
+                    success = false,
+                    message = "Dữ liệu dự báo trả về không hợp lệ."
+                });
+            }
+        }
+
+        // GET: api/weather/forecast-overview?city=Hanoi
+        [HttpGet("forecast-overview")]
+        public async Task<IActionResult> GetForecastOverview(
+            [FromQuery] string? city,
+            [FromQuery] double? lat,
+            [FromQuery] double? lon,
+            CancellationToken cancellationToken)
+        {
+            var hasCity = !string.IsNullOrWhiteSpace(city);
+            var hasCoordinates = lat.HasValue || lon.HasValue;
+            if (hasCity && hasCoordinates)
+            {
+                return BadRequest(new
+                {
+                    success = false,
+                    message = "Chỉ được chọn tìm kiếm theo thành phố hoặc tọa độ."
+                });
+            }
+
+            if ((!hasCity && (!lat.HasValue || !lon.HasValue))
+                || (hasCity && hasCoordinates))
+            {
+                return BadRequest(new
+                {
+                    success = false,
+                    message = "Vui lòng nhập địa điểm hoặc cả latitude và longitude."
+                });
+            }
+
+            if (hasCoordinates
+                && (lat < -90 || lat > 90 || lon < -180 || lon > 180))
+            {
+                return BadRequest(new
+                {
+                    success = false,
+                    message = "Tọa độ không hợp lệ."
+                });
+            }
+
+            try
+            {
+                var result = hasCoordinates
+                    ? await _weatherService.GetForecastOverviewByCoordinatesAsync(
+                        lat!.Value,
+                        lon!.Value,
+                        cancellationToken)
+                    : await _weatherService.GetForecastOverviewAsync(
+                        city!.Trim(),
+                        cancellationToken);
+
+                return StatusCode(result.StatusCode, result);
+            }
+            catch (KeyNotFoundException ex)
+            {
+                return NotFound(new
+                {
+                    success = false,
+                    message = ex.Message
+                });
+            }
+            catch (InvalidOperationException ex)
+            {
+                return StatusCode(503, new
+                {
+                    success = false,
+                    message = ex.Message
+                });
+            }
+            catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
+            {
+                return StatusCode(504, new
+                {
+                    success = false,
+                    message = "Dịch vụ thời tiết phản hồi quá thời gian chờ. Hãy kiểm tra kết nối mạng và thử lại."
                 });
             }
             catch (HttpRequestException)

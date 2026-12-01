@@ -1,4 +1,5 @@
 ﻿using BackEnd.DTOs;
+using System.Globalization;
 using System.Text.Json;
 
 namespace BackEnd.Services
@@ -32,13 +33,14 @@ namespace BackEnd.Services
 
         // Gửi request và lấy JSON từ OpenWeather
         private async Task<JsonDocument> GetWeatherDataAsync(
-            string endpoint)
+            string endpoint,
+            CancellationToken cancellationToken = default)
         {
             var apiKey = GetApiKey();
 
             var url = $"{endpoint}&appid={Uri.EscapeDataString(apiKey)}";
 
-            var response = await _httpClient.GetAsync(url);
+            var response = await _httpClient.GetAsync(url, cancellationToken);
 
             if (response.StatusCode == System.Net.HttpStatusCode.NotFound)
             {
@@ -54,19 +56,21 @@ namespace BackEnd.Services
                     response.StatusCode);
             }
 
-            var json = await response.Content.ReadAsStringAsync();
+            var json = await response.Content.ReadAsStringAsync(cancellationToken);
 
             return JsonDocument.Parse(json);
         }
 
         // Lấy thời tiết theo tên thành phố
         public async Task<WeatherResponseDTO<CurrentWeatherDTO>>
-            GetCurrentWeatherByCityAsync(string city)
+            GetCurrentWeatherByCityAsync(
+                string city,
+                CancellationToken cancellationToken)
         {
             var url =
                 $"weather?q={Uri.EscapeDataString(city)}&units=metric&lang=vi";
 
-            using var document = await GetWeatherDataAsync(url);
+            using var document = await GetWeatherDataAsync(url, cancellationToken);
 
             var data = MapCurrentWeather(document.RootElement);
 
@@ -81,14 +85,21 @@ namespace BackEnd.Services
 
         // Lấy thời tiết theo tọa độ GPS
         public async Task<WeatherResponseDTO<CurrentWeatherDTO>>
-            GetCurrentWeatherByCoordinatesAsync(double lat, double lon)
+            GetCurrentWeatherByCoordinatesAsync(
+                double lat,
+                double lon,
+                CancellationToken cancellationToken)
         {
             var url =
-                $"weather?lat={lat}&lon={lon}&units=metric&lang=vi";
+                $"weather?lat={lat.ToString("R", CultureInfo.InvariantCulture)}" +
+                $"&lon={lon.ToString("R", CultureInfo.InvariantCulture)}" +
+                "&units=metric&lang=vi";
 
-            using var document = await GetWeatherDataAsync(url);
+            using var document = await GetWeatherDataAsync(url, cancellationToken);
 
             var data = MapCurrentWeather(document.RootElement);
+            data.Latitude = lat;
+            data.Longitude = lon;
 
             return new WeatherResponseDTO<CurrentWeatherDTO>
             {
@@ -106,6 +117,7 @@ namespace BackEnd.Services
             var wind = root.GetProperty("wind");
             var weather = root.GetProperty("weather")[0];
             var sys = root.GetProperty("sys");
+            var coordinates = root.GetProperty("coord");
 
             var timezone = root.GetProperty("timezone").GetInt32();
 
@@ -113,6 +125,9 @@ namespace BackEnd.Services
             {
                 City = root.GetProperty("name").GetString() ?? "",
                 Country = sys.GetProperty("country").GetString() ?? "",
+                Address = root.GetProperty("name").GetString() ?? "",
+                Latitude = coordinates.GetProperty("lat").GetDouble(),
+                Longitude = coordinates.GetProperty("lon").GetDouble(),
 
                 Temperature = main.GetProperty("temp").GetDouble(),
                 FeelsLike = main.GetProperty("feels_like").GetDouble(),
@@ -121,9 +136,18 @@ namespace BackEnd.Services
                 Pressure = main.GetProperty("pressure").GetInt32(),
 
                 WindSpeed = wind.GetProperty("speed").GetDouble(),
+                WindGust = ReadOptionalDouble(wind, "gust"),
+                WindDirectionDegrees = ReadOptionalInt(wind, "deg"),
+                VisibilityMeters = ReadOptionalInt(root, "visibility"),
+                Cloudiness = ReadOptionalInt(root.GetProperty("clouds"), "all"),
+                RainLastHour = ReadOptionalDouble(root, "rain", "1h"),
+                SnowLastHour = ReadOptionalDouble(root, "snow", "1h"),
 
                 Description = weather.GetProperty("description").GetString() ?? "",
                 Icon = weather.GetProperty("icon").GetString() ?? "",
+                ObservedAt = DateTimeOffset
+                    .FromUnixTimeSeconds(root.GetProperty("dt").GetInt64())
+                    .ToOffset(TimeSpan.FromSeconds(timezone)),
 
                 Sunrise = DateTimeOffset
                     .FromUnixTimeSeconds(sys.GetProperty("sunrise").GetInt64())
@@ -137,88 +161,300 @@ namespace BackEnd.Services
             };
         }
 
-        // Lấy dự báo thời tiết 5 ngày
+        // Lấy dự báo thời tiết 7 ngày
         public async Task<WeatherResponseDTO<List<ForecastWeatherDTO>>>
-            GetForecastAsync(string city)
+            GetForecastAsync(string city, CancellationToken cancellationToken)
         {
-            var url =
-                $"forecast?q={Uri.EscapeDataString(city)}&units=metric&lang=vi";
-
-            using var document = await GetWeatherDataAsync(url);
-
-            var root = document.RootElement;
-            var timezone = root.GetProperty("city")
-                               .GetProperty("timezone").GetInt32();
-
-            var forecastItems = root.GetProperty("list")
-                .EnumerateArray()
-                .ToList();
-
-            // Gom các bản ghi dự báo 3 giờ thành từng ngày
-            var groupedForecast = forecastItems
-                .GroupBy(item =>
-                {
-                    var timestamp = item.GetProperty("dt").GetInt64();
-
-                    return DateTimeOffset
-                        .FromUnixTimeSeconds(timestamp)
-                        .AddSeconds(timezone)
-                        .Date;
-                })
-                .OrderBy(group => group.Key)
-                .Take(5);
-
-            var result = new List<ForecastWeatherDTO>();
-
-            foreach (var group in groupedForecast)
-            {
-                // Chọn bản ghi gần 12 giờ trưa nhất
-                var middayItem = group
-                    .OrderBy(item =>
-                    {
-                        var timestamp = item.GetProperty("dt").GetInt64();
-
-                        var localTime = DateTimeOffset
-                            .FromUnixTimeSeconds(timestamp)
-                            .AddSeconds(timezone);
-
-                        return Math.Abs(
-                            (localTime.TimeOfDay - TimeSpan.FromHours(12))
-                            .TotalMinutes);
-                    })
-                    .First();
-
-                var temperatures = group
-                    .Select(item => item.GetProperty("main")
-                                        .GetProperty("temp").GetDouble())
-                    .ToList();
-
-                var humidityAverage = group
-                    .Average(item => item.GetProperty("main")
-                                         .GetProperty("humidity").GetInt32());
-
-                var main = middayItem.GetProperty("main");
-                var weather = middayItem.GetProperty("weather")[0];
-
-                result.Add(new ForecastWeatherDTO
-                {
-                    Date = group.Key,
-                    Temperature = main.GetProperty("temp").GetDouble(),
-                    MinTemperature = temperatures.Min(),
-                    MaxTemperature = temperatures.Max(),
-                    Humidity = (int)Math.Round(humidityAverage),
-                    Description = weather.GetProperty("description").GetString() ?? "",
-                    Icon = weather.GetProperty("icon").GetString() ?? ""
-                });
-            }
+            var overview = await GetForecastOverviewAsync(city, cancellationToken);
+            var dailyForecast = overview.Data?.Daily
+                ?? throw new InvalidOperationException(
+                    "Dữ liệu dự báo thời tiết không hợp lệ.");
 
             return new WeatherResponseDTO<List<ForecastWeatherDTO>>
             {
                 Success = true,
                 Message = "Lấy dự báo thời tiết thành công.",
-                Data = result,
+                Data = dailyForecast.ToList(),
                 StatusCode = 200
             };
+        }
+
+        public async Task<WeatherResponseDTO<ForecastOverviewDTO>>
+            GetForecastOverviewAsync(string city, CancellationToken cancellationToken)
+        {
+            var geocodingUrl =
+                "https://geocoding-api.open-meteo.com/v1/search" +
+                $"?name={Uri.EscapeDataString(city)}&count=1&language=vi&format=json";
+            using var locationDocument = await GetOpenMeteoDataAsync(
+                geocodingUrl,
+                cancellationToken);
+
+            if (!locationDocument.RootElement.TryGetProperty(
+                    "results",
+                    out var locations)
+                || locations.ValueKind != JsonValueKind.Array
+                || locations.GetArrayLength() == 0)
+            {
+                throw new KeyNotFoundException("Không tìm thấy thành phố.");
+            }
+
+            var location = locations[0];
+            return await GetForecastOverviewByCoordinatesAsync(
+                location.GetProperty("latitude").GetDouble(),
+                location.GetProperty("longitude").GetDouble(),
+                cancellationToken);
+        }
+
+        public async Task<WeatherResponseDTO<ForecastOverviewDTO>>
+            GetForecastOverviewByCoordinatesAsync(
+                double lat,
+                double lon,
+                CancellationToken cancellationToken)
+        {
+            if (!double.IsFinite(lat) || lat < -90 || lat > 90
+                || !double.IsFinite(lon) || lon < -180 || lon > 180)
+            {
+                throw new ArgumentOutOfRangeException(
+                    nameof(lat),
+                    "Tọa độ không hợp lệ.");
+            }
+
+            var latitude = lat.ToString("R", CultureInfo.InvariantCulture);
+            var longitude = lon.ToString("R", CultureInfo.InvariantCulture);
+            var forecastUrl =
+                "https://api.open-meteo.com/v1/forecast" +
+                $"?latitude={latitude}&longitude={longitude}" +
+                "&current=temperature_2m" +
+                "&hourly=temperature_2m,relative_humidity_2m,precipitation_probability,rain,showers,weather_code,wind_speed_10m" +
+                "&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,rain_sum,showers_sum,wind_speed_10m_max" +
+                "&timezone=auto&forecast_days=7&wind_speed_unit=ms";
+            using var forecastDocument = await GetOpenMeteoDataAsync(
+                forecastUrl,
+                cancellationToken);
+
+            var root = forecastDocument.RootElement;
+            var utcOffset = TimeSpan.FromSeconds(
+                root.GetProperty("utc_offset_seconds").GetInt32());
+            var hourlyData = root.GetProperty("hourly");
+            var hourlyTimes = hourlyData.GetProperty("time");
+            var currentTime = root.GetProperty("current")
+                .GetProperty("time")
+                .GetString() ?? string.Empty;
+            var firstForecastHour = 0;
+
+            while (firstForecastHour < hourlyTimes.GetArrayLength()
+                   && string.CompareOrdinal(
+                       ReadArrayString(hourlyTimes, firstForecastHour),
+                       currentTime) < 0)
+            {
+                firstForecastHour++;
+            }
+
+            var hourly = new List<HourlyWeatherDTO>();
+            var hourlyLimit = Math.Min(
+                hourlyTimes.GetArrayLength(),
+                firstForecastHour + 24);
+            for (var index = firstForecastHour; index < hourlyLimit; index += 3)
+            {
+                var localTime = ReadArrayString(hourlyTimes, index);
+                var localDate = DateTime.ParseExact(
+                    localTime,
+                    "yyyy-MM-dd'T'HH:mm",
+                    CultureInfo.InvariantCulture,
+                    DateTimeStyles.None);
+                var (description, icon) = MapWeatherCode(
+                    ReadArrayInt(hourlyData.GetProperty("weather_code"), index));
+
+                hourly.Add(new HourlyWeatherDTO(
+                    new DateTimeOffset(localDate, utcOffset),
+                    localDate.ToString("HH:mm", CultureInfo.InvariantCulture),
+                    ReadArrayDouble(hourlyData.GetProperty("temperature_2m"), index),
+                    ReadArrayInt(hourlyData.GetProperty("relative_humidity_2m"), index),
+                    ReadArrayDouble(hourlyData.GetProperty("wind_speed_10m"), index),
+                    ReadArrayInt(
+                        hourlyData.GetProperty("precipitation_probability"),
+                        index),
+                    ReadArrayDouble(hourlyData.GetProperty("rain"), index)
+                        + ReadArrayDouble(hourlyData.GetProperty("showers"), index),
+                    description,
+                    icon));
+            }
+
+            var dailyData = root.GetProperty("daily");
+            var dailyTimes = dailyData.GetProperty("time");
+            var dailyForecast = new List<ForecastWeatherDTO>(
+                dailyTimes.GetArrayLength());
+
+            for (var dayIndex = 0;
+                 dayIndex < dailyTimes.GetArrayLength();
+                 dayIndex++)
+            {
+                var date = ReadArrayString(dailyTimes, dayIndex);
+                var dateValue = DateTime.ParseExact(
+                    date,
+                    "yyyy-MM-dd",
+                    CultureInfo.InvariantCulture,
+                    DateTimeStyles.None);
+                var minTemperature = ReadArrayDouble(
+                    dailyData.GetProperty("temperature_2m_min"),
+                    dayIndex);
+                var maxTemperature = ReadArrayDouble(
+                    dailyData.GetProperty("temperature_2m_max"),
+                    dayIndex);
+                var humidityValues = new List<int>();
+                var temperatureValues = new List<double>();
+
+                for (var hourIndex = 0;
+                     hourIndex < hourlyTimes.GetArrayLength();
+                     hourIndex++)
+                {
+                    if (ReadArrayString(hourlyTimes, hourIndex)
+                        .StartsWith(date, StringComparison.Ordinal))
+                    {
+                        humidityValues.Add(ReadArrayInt(
+                            hourlyData.GetProperty("relative_humidity_2m"),
+                            hourIndex));
+                        temperatureValues.Add(ReadArrayDouble(
+                            hourlyData.GetProperty("temperature_2m"),
+                            hourIndex));
+                    }
+                }
+
+                var (description, icon) = MapWeatherCode(
+                    ReadArrayInt(
+                        dailyData.GetProperty("weather_code"),
+                        dayIndex));
+
+                dailyForecast.Add(new ForecastWeatherDTO
+                {
+                    Date = dateValue,
+                    Temperature = temperatureValues.Count == 0
+                        ? (minTemperature + maxTemperature) / 2
+                        : temperatureValues.Average(),
+                    MinTemperature = minTemperature,
+                    MaxTemperature = maxTemperature,
+                    Humidity = humidityValues.Count == 0
+                        ? 0
+                        : (int)Math.Round(humidityValues.Average()),
+                    PrecipitationProbability = ReadArrayInt(
+                        dailyData.GetProperty("precipitation_probability_max"),
+                        dayIndex),
+                    RainAmount =
+                        ReadArrayDouble(dailyData.GetProperty("rain_sum"), dayIndex)
+                        + ReadArrayDouble(
+                            dailyData.GetProperty("showers_sum"),
+                            dayIndex),
+                    WindSpeed = ReadArrayDouble(
+                        dailyData.GetProperty("wind_speed_10m_max"),
+                        dayIndex),
+                    Description = description,
+                    Icon = icon
+                });
+            }
+
+            var data = new ForecastOverviewDTO(hourly, dailyForecast);
+
+            return new WeatherResponseDTO<ForecastOverviewDTO>
+            {
+                Success = true,
+                Message = "Lấy tổng quan dự báo thời tiết thành công.",
+                Data = data,
+                StatusCode = 200
+            };
+        }
+
+        private async Task<JsonDocument> GetOpenMeteoDataAsync(
+            string url,
+            CancellationToken cancellationToken)
+        {
+            using var response = await _httpClient.GetAsync(url, cancellationToken);
+            if (!response.IsSuccessStatusCode)
+            {
+                throw new HttpRequestException(
+                    $"Open-Meteo trả về lỗi HTTP {(int)response.StatusCode}.",
+                    null,
+                    response.StatusCode);
+            }
+
+            var json = await response.Content.ReadAsStringAsync(cancellationToken);
+            return JsonDocument.Parse(json);
+        }
+
+        private static string ReadArrayString(JsonElement array, int index)
+        {
+            return array[index].GetString() ?? string.Empty;
+        }
+
+        private static int ReadArrayInt(JsonElement array, int index)
+        {
+            var value = array[index];
+            return value.ValueKind == JsonValueKind.Number
+                ? value.GetInt32()
+                : 0;
+        }
+
+        private static double ReadArrayDouble(JsonElement array, int index)
+        {
+            var value = array[index];
+            return value.ValueKind == JsonValueKind.Number
+                ? value.GetDouble()
+                : 0;
+        }
+
+        private static (string Description, string Icon) MapWeatherCode(int code)
+        {
+            return code switch
+            {
+                0 => ("trời quang", "01d"),
+                1 => ("ít mây", "02d"),
+                2 => ("mây rải rác", "03d"),
+                3 => ("nhiều mây", "04d"),
+                45 or 48 => ("sương mù", "50d"),
+                51 or 53 or 55 or 56 or 57 => ("mưa phùn", "09d"),
+                61 or 63 or 65 => ("mưa", "10d"),
+                66 or 67 => ("mưa đóng băng", "13d"),
+                71 or 73 or 75 or 77 => ("tuyết", "13d"),
+                80 or 81 or 82 => ("mưa rào", "09d"),
+                85 or 86 => ("mưa tuyết", "13d"),
+                95 or 96 or 99 => ("dông", "11d"),
+                _ => ("không rõ", "01d")
+            };
+        }
+
+        private static double? ReadOptionalDouble(
+            JsonElement parent,
+            string propertyName,
+            string? nestedPropertyName = null)
+        {
+            if (!parent.TryGetProperty(propertyName, out var value))
+            {
+                return null;
+            }
+
+            if (nestedPropertyName is not null)
+            {
+                if (value.ValueKind != JsonValueKind.Object)
+                {
+                    return null;
+                }
+
+                if (!value.TryGetProperty(nestedPropertyName, out value))
+                {
+                    return null;
+                }
+            }
+
+            return value.ValueKind == JsonValueKind.Number
+                ? value.GetDouble()
+                : null;
+        }
+
+        private static int? ReadOptionalInt(JsonElement parent, string propertyName)
+        {
+            return parent.TryGetProperty(propertyName, out var value)
+                   && value.ValueKind == JsonValueKind.Number
+                ? value.GetInt32()
+                : null;
         }
     }
 }

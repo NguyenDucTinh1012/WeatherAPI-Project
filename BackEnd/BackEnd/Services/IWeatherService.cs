@@ -6,14 +6,28 @@ namespace BackEnd.Services
     {
         // Lấy thời tiết hiện tại theo tên thành phố
         Task<WeatherResponseDTO<CurrentWeatherDTO>>
-            GetCurrentWeatherByCityAsync(string city);
+            GetCurrentWeatherByCityAsync(
+                string city,
+                CancellationToken cancellationToken);
 
         // Lấy thời tiết hiện tại theo tọa độ GPS
         Task<WeatherResponseDTO<CurrentWeatherDTO>>
-            GetCurrentWeatherByCoordinatesAsync(double lat, double lon);
+            GetCurrentWeatherByCoordinatesAsync(
+                double lat,
+                double lon,
+                CancellationToken cancellationToken);
 
-        // Lấy dự báo thời tiết 5 ngày
+        // Lấy dự báo thời tiết 7 ngày
         Task<WeatherResponseDTO<List<ForecastWeatherDTO>>>
-            GetForecastAsync(string city);
+            GetForecastAsync(string city, CancellationToken cancellationToken);
+
+        Task<WeatherResponseDTO<ForecastOverviewDTO>>
+            GetForecastOverviewAsync(string city, CancellationToken cancellationToken);
+
+        Task<WeatherResponseDTO<ForecastOverviewDTO>>
+            GetForecastOverviewByCoordinatesAsync(
+                double lat,
+                double lon,
+                CancellationToken cancellationToken);
     }
 }

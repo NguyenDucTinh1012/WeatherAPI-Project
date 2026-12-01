@@ -109,6 +109,21 @@
     color: #dbeafe;
 }
 
+.weather-location span {
+    overflow-wrap: anywhere;
+}
+
+.weather-location-attribution {
+    margin: 6px 0 0 26px;
+    color: #dbeafe;
+    font-size: 11px;
+}
+
+.weather-location-attribution a {
+    color: inherit;
+    text-decoration: underline;
+}
+
 .weather-main {
     display: flex;
     align-items: center;
@@ -152,7 +167,7 @@
 
 .details-grid {
     display: grid;
-    grid-template-columns: repeat(5, 1fr);
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
     gap: 15px;
 }
 

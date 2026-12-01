@@ -20,6 +20,24 @@ builder.Services.AddHttpClient<IWeatherService, WeatherService>(client =>
     client.Timeout = TimeSpan.FromSeconds(15);
 });
 
+builder.Services.AddMemoryCache();
+
+builder.Services.AddHttpClient<ILocationSearchService, OpenStreetMapLocationSearchService>(
+    client =>
+    {
+        client.BaseAddress = new Uri("https://nominatim.openstreetmap.org/");
+        client.Timeout = TimeSpan.FromSeconds(15);
+        client.DefaultRequestHeaders.UserAgent.ParseAdd(
+            "WeatherAPI-Project/1.0 (+https://github.com/NguyenDucTinh1012/WeatherAPI-Project)");
+        client.DefaultRequestHeaders.AcceptLanguage.ParseAdd("vi");
+    });
+
+builder.Services.AddHttpClient("GeoNames", client =>
+{
+    client.BaseAddress = new Uri("https://api.geonames.org/");
+    client.Timeout = TimeSpan.FromSeconds(15);
+});
+
 // 4. Cấu hình CORS cho ReactJS
 builder.Services.AddCors(options =>
 {
@@ -28,7 +46,11 @@ builder.Services.AddCors(options =>
         policy
             .WithOrigins(
                 "http://localhost:5173",
-                "https://localhost:5173")
+                "https://localhost:5173",
+                "http://127.0.0.1:5173",
+                "https://127.0.0.1:5173",
+                "http://localhost:5038",
+                "https://localhost:7123")
             .AllowAnyHeader()
             .AllowAnyMethod();
     });

@@ -1,50 +1,118 @@
 
+import axios from "axios";
+
 const API_URL = import.meta.env.VITE_API_BASE_URL;
 
-// Hàm dùng chung để gửi request đến Backend
-const fetchWeatherAPI = async (endpoint) => {
-    const response = await fetch(`${API_URL}${endpoint}`);
+const api = axios.create({
+  baseURL: API_URL,
+  timeout: 15000,
+});
 
-    let result;
+// Xử lý dữ liệu trả về từ Backend
+const handleResponse = (response) => {
+  const result = response.data;
 
-    try {
-        result = await response.json();
-    } catch {
-        throw new Error("Backend trả về dữ liệu không hợp lệ");
-    }
+  if (!result.success) {
+    throw new Error(result.message || "Không thể lấy dữ liệu thời tiết");
+  }
 
-    if (!response.ok) {
-        throw new Error(
-            result?.message || `Lỗi HTTP: ${response.status}`
-        );
-    }
-
-    if (result.success === false) {
-        throw new Error(
-            result.message || "Không thể lấy dữ liệu thời tiết"
-        );
-    }
-
-    return result.data;
+  return result.data;
 };
 
-// 1. Thời tiết hiện tại theo thành phố
+// Xử lý lỗi API
+const handleError = (error) => {
+  if (error.response) {
+    throw new Error(
+      error.response.data?.message ||
+      "Máy chủ xảy ra lỗi."
+    );
+  }
+
+  if (error.code === "ECONNABORTED") {
+    throw new Error("Yêu cầu quá thời gian chờ.");
+  }
+
+  if (error.request) {
+    throw new Error(
+      "Không thể kết nối đến máy chủ. Hãy kiểm tra Backend API."
+    );
+  }
+
+  throw new Error(error.message || "Đã xảy ra lỗi.");
+};
+
+// Lấy thời tiết theo tên thành phố
 export const getCurrentWeather = async (city) => {
-    const endpoint = `/weather/current?city=${encodeURIComponent(city)}`;
+  try {
+    const response = await api.get("/weather/current", {
+      params: { city },
+    });
 
-    return await fetchWeatherAPI(endpoint);
+    return handleResponse(response);
+  } catch (error) {
+    return handleError(error);
+  }
 };
 
-// 2. Thời tiết hiện tại theo tọa độ GPS
+// Lấy thời tiết theo tọa độ GPS
 export const getCurrentWeatherByCoordinates = async (lat, lon) => {
-    const endpoint = `/weather/current?lat=${lat}&lon=${lon}`;
+  try {
+    const response = await api.get("/weather/current", {
+      params: { lat, lon },
+    });
 
-    return await fetchWeatherAPI(endpoint);
+    return handleResponse(response);
+  } catch (error) {
+    return handleError(error);
+  }
 };
 
-// 3. Dự báo thời tiết 5 ngày
-export const getForecast = async (city) => {
-    const endpoint = `/weather/forecast?city=${encodeURIComponent(city)}`;
+export const searchLocations = async (query) => {
+  try {
+    const response = await api.get("/weather/locations/search", {
+      params: { query },
+    });
 
-    return await fetchWeatherAPI(endpoint);
+    return handleResponse(response);
+  } catch (error) {
+    return handleError(error);
+  }
+};
+
+// Lấy dự báo thời tiết
+export const getForecast = async (city) => {
+  try {
+    const response = await api.get("/weather/forecast", {
+      params: { city },
+    });
+
+    return handleResponse(response);
+  } catch (error) {
+    return handleError(error);
+  }
+};
+
+// Lấy dữ liệu dự báo theo các mốc 3 giờ và tổng hợp theo 7 ngày
+export const getForecastOverview = async (city) => {
+  try {
+    const response = await api.get("/weather/forecast-overview", {
+      params: { city },
+    });
+
+    return handleResponse(response);
+  } catch (error) {
+    return handleError(error);
+  }
+};
+
+export const getForecastOverviewByCoordinates = async (lat, lon) => {
+  try {
+    const response = await api.get("/weather/forecast-overview", {
+      params: { lat, lon },
+    });
+
+    return handleResponse(response);
+  } catch (error) {
+    return handleError(error);
+  }
 };

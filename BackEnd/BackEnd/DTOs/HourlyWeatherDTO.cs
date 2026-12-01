@@ -1,0 +1,13 @@
+namespace BackEnd.DTOs;
+
+/// <summary>Weather conditions for a three-hour forecast interval.</summary>
+public sealed record HourlyWeatherDTO(
+    DateTimeOffset Date,
+    string LocalTime,
+    double Temperature,
+    int Humidity,
+    double WindSpeed,
+    int PrecipitationProbability,
+    double RainAmount,
+    string Description,
+    string Icon);

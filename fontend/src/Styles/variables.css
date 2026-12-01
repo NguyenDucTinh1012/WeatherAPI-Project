@@ -1,0 +1,36 @@
+
+:root {
+  font-family: "Inter", "Segoe UI", sans-serif;
+
+  --primary: #6c63ff;
+  --primary-hover: #554be8;
+
+  --background: #0b1120;
+  --surface: #151e30;
+  --surface-hover: #202c42;
+
+  --text-primary: #f8fafc;
+  --text-secondary: #94a3b8;
+
+  --border: rgba(148, 163, 184, 0.15);
+
+  --success: #22c55e;
+  --warning: #f59e0b;
+  --danger: #ef4444;
+
+  --sidebar-width: 250px;
+  --header-height: 76px;
+
+  --radius: 18px;
+}
+
+[data-theme="light"] {
+  --background: #f1f5f9;
+  --surface: #ffffff;
+  --surface-hover: #e8eef6;
+
+  --text-primary: #172033;
+  --text-secondary: #64748b;
+
+  --border: rgba(15, 23, 42, 0.1);
+}

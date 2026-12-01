@@ -1,8 +1,13 @@
 
-import { Search } from "lucide-react";
+import { MapPin, Search } from "lucide-react";
 
-function SearchBar({ city, setCity, onSearch, loading }) {
-
+function SearchBar({
+    city,
+    setCity,
+    onSearch,
+    onLocate,
+    loading,
+}) {
     const handleSubmit = (event) => {
         event.preventDefault();
 
@@ -19,14 +24,28 @@ function SearchBar({ city, setCity, onSearch, loading }) {
 
             <input
                 type="text"
-                placeholder="Nhập tên thành phố..."
+                placeholder="Thôn/tổ dân phố, xã/phường, tỉnh/thành phố..."
+                aria-label="Tìm địa điểm"
                 value={city}
-                onChange={(event) => setCity(event.target.value)}
+                onChange={(event) => {
+                    setCity(event.target.value);
+                }}
             />
 
             <button type="submit" disabled={loading}>
                 {loading ? "Đang tìm..." : "Tìm kiếm"}
             </button>
+            {onLocate && (
+                <button
+                    className="location-button"
+                    type="button"
+                    onClick={onLocate}
+                    disabled={loading}
+                >
+                    <MapPin size={17} />
+                    Vị trí của tôi
+                </button>
+            )}
         </form>
     );
 }

@@ -1,0 +1,26 @@
+
+@media (max-width: 1024px) {
+  .page-content {
+    padding: 22px;
+  }
+}
+
+@media (max-width: 768px) {
+  .page-content {
+    padding: 16px;
+  }
+
+  .page-title {
+    font-size: 23px;
+  }
+}
+
+@media (max-width: 480px) {
+  .page-content {
+    padding: 12px;
+  }
+
+  .weather-panel {
+    padding: 16px;
+  }
+}

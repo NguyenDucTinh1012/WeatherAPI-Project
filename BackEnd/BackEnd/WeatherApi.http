@@ -1,0 +1,13 @@
+@baseUrl = https://localhost:7123
+
+### Get hourly and seven-day forecast overview
+GET {{baseUrl}}/api/weather/forecast-overview?city=Hanoi
+
+### Get overview for an unknown city
+GET {{baseUrl}}/api/weather/forecast-overview?city=NotARealCity
+
+### Search for a Vietnamese village or ward
+GET {{baseUrl}}/api/weather/locations/search?query=thôn%20Cát%20Cát%2C%20Sa%20Pa%2C%20Lào%20Cai
+
+### Get a seven-day forecast by resolved coordinates
+GET {{baseUrl}}/api/weather/forecast-overview?lat=10.7769&lon=106.7009
