@@ -38,21 +38,15 @@ builder.Services.AddHttpClient("GeoNames", client =>
     client.Timeout = TimeSpan.FromSeconds(15);
 });
 
-// 4. Cấu hình CORS cho ReactJS
+// 4. Cấu hình CORS cho frontend được triển khai độc lập
 builder.Services.AddCors(options =>
 {
-    options.AddPolicy("ReactFrontend", policy =>
+    options.AddPolicy("AllowAll", policy =>
     {
         policy
-            .WithOrigins(
-                "http://localhost:5173",
-                "https://localhost:5173",
-                "http://127.0.0.1:5173",
-                "https://127.0.0.1:5173",
-                "http://localhost:5038",
-                "https://localhost:7123")
-            .AllowAnyHeader()
-            .AllowAnyMethod();
+            .AllowAnyOrigin()
+            .AllowAnyMethod()
+            .AllowAnyHeader();
     });
 });
 
@@ -66,8 +60,8 @@ if (app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 
-// 6. Cho phép ReactJS gọi Backend
-app.UseCors("ReactFrontend");
+// 6. Cho phép frontend gọi Backend
+app.UseCors("AllowAll");
 
 // 7. Ánh xạ Controller
 app.MapControllers();
