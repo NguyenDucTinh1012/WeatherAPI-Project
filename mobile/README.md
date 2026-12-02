@@ -1,46 +1,50 @@
-# Weatherly mobile widgets
+# Widget thời tiết Weatherly trên điện thoại
 
-The React/Vite project cannot install operating-system home-screen widgets by
-itself. This folder contains minimal native host apps for Android and iOS. Both
-widgets show the configured city, temperature, feels-like temperature, humidity,
-and AQI; AQI levels 4–5 display a pollution warning.
+Ứng dụng React/Vite không thể tự cài widget trực tiếp lên màn hình chính của
+điện thoại. Thư mục này chứa các ứng dụng native đơn giản cho Android và iOS
+để cấu hình và hiển thị widget thời tiết. Widget hiển thị thành phố đã chọn,
+nhiệt độ, nhiệt độ cảm nhận, độ ẩm và chỉ số chất lượng không khí (AQI); nếu
+AQI ở mức 4–5, widget sẽ cảnh báo ô nhiễm.
 
-## Backend configuration
+## Cấu hình Backend
 
-Set the API base URL in each native app before adding/refreshing its widget. Use
-an HTTPS address reachable from the phone, ending in `/api`, for example:
+Trước khi thêm hoặc làm mới widget, hãy đặt URL API trong ứng dụng native.
+URL phải dùng HTTPS, truy cập được từ điện thoại và kết thúc bằng `/api`.
+Ví dụ:
 
 ```text
 https://weather-api.example.com/api
 ```
 
-Do not use `localhost`: on a phone it refers to the phone itself. The web
-frontend's `.env` does not configure native apps. The URL can be changed in the
-Android/iOS host app. These clients call the existing `/weather/current` and
-`/weather/air-quality` backend endpoints; they do not contain the OpenWeather
-API key.
+Không dùng `localhost`: trên điện thoại, địa chỉ này trỏ đến chính điện thoại,
+không phải máy chủ backend. Tệp `.env` của giao diện web không cấu hình cho
+các ứng dụng native. Có thể thay đổi URL trong ứng dụng Android hoặc iOS.
+Ứng dụng gọi các endpoint backend `/weather/current` và
+`/weather/air-quality`; khóa API OpenWeather không được lưu trong ứng dụng.
 
 ## Android
 
-Open `android/` in Android Studio with JDK 17 and Android SDK 35 installed.
-Build and run the `app` configuration, open **Weatherly Widget** to set the API
-URL and city, then add the **Weatherly** widget from the launcher's widget
-picker. Android schedules a refresh approximately every 30 minutes.
+Mở thư mục `android/` bằng Android Studio. Cần cài JDK 17 và Android SDK 35.
+Build và chạy cấu hình `app`, sau đó mở **Weatherly Widget** để nhập URL API
+và tên thành phố. Tiếp theo, mở trình chọn widget của màn hình chính và thêm
+widget **Weatherly**. Android sẽ lên lịch làm mới dữ liệu khoảng 30 phút một
+lần.
 
 ## iOS
 
-Open `ios/Weatherly.xcodeproj` in Xcode 15 or newer, select the Weatherly app
-scheme, and run on an iOS 17+ simulator or device. For device signing, change
-the sample bundle identifiers and register the App Group
-`group.com.weatherly.widget` (or replace it consistently in both entitlements
-and `WeatherClient.swift`). Open Weatherly to configure the HTTPS API URL and
-city, then add its widget from the iOS widget gallery. WidgetKit refresh timing
-is managed by iOS and is approximate, not guaranteed.
+Mở `ios/Weatherly.xcodeproj` bằng Xcode 15 trở lên, chọn scheme ứng dụng
+Weatherly rồi chạy trên trình mô phỏng hoặc thiết bị iOS 17 trở lên. Để ký và
+cài ứng dụng lên thiết bị, hãy thay bundle identifier mẫu và đăng ký App Group
+`group.com.weatherly.widget` (hoặc thay đồng nhất giá trị này trong cả hai tệp
+entitlements và `WeatherClient.swift`). Mở Weatherly để cấu hình URL HTTPS và
+thành phố, sau đó thêm widget từ thư viện widget của iOS. iOS tự quyết định
+thời điểm làm mới widget; chu kỳ làm mới chỉ mang tính ước lượng, không được
+đảm bảo cố định.
 
-## Platform limitations
+## Giới hạn nền tảng
 
-Both widgets use the city configured in their host app and need network access
-to the backend. The existing project does not include native build tools in the
-Windows development environment; iOS signing/building must be completed on
-macOS with Xcode. RainViewer radar and the web app's forecast-based alerts are
-available in the web app, not in these compact widgets.
+Hai widget sử dụng thành phố đã cấu hình trong ứng dụng tương ứng và cần kết
+nối mạng để truy cập backend. Dự án hiện chưa có công cụ build native trong
+môi trường Windows; việc build và ký ứng dụng iOS cần thực hiện trên máy Mac
+có Xcode. Bản đồ radar RainViewer và cảnh báo dựa trên dự báo của ứng dụng web
+chỉ có trên giao diện web, không hiển thị trong các widget gọn nhẹ này.
