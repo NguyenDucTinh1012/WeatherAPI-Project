@@ -5,6 +5,7 @@ import SearchBar from "../components/SearchBar";
 import CurrentWeather from "../components/CurrentWeather";
 import WeatherDetails from "../components/WeatherDetails";
 import AirQuality from "../components/AirQuality";
+import LifestyleSuggestions from "../components/LifestyleSuggestions";
 import WeatherAlerts from "../components/WeatherAlerts";
 import ForecastList from "../components/ForecastList";
 import HourlyForecast from "../components/HourlyForecast";
@@ -24,7 +25,6 @@ function Dashboard() {
     searchCity,
     searchByLocation,
   } = useWeather();
-
   useEffect(() => {
     searchCity("Hanoi");
   }, [searchCity]);
@@ -81,6 +81,10 @@ function Dashboard() {
           uvIndex: hourlyForecast[0]?.uvIndex,
           dewPoint: hourlyForecast[0]?.dewPoint,
         }}
+        pressureTrendHpa={hourlyForecast.length > 1
+          ? hourlyForecast[1].surfacePressureHpa
+            - hourlyForecast[0].surfacePressureHpa
+          : null}
       />
       <AirQuality
         airQuality={airQuality}
@@ -90,6 +94,12 @@ function Dashboard() {
       <WeatherAlerts
         hourlyForecast={hourlyForecast}
         dailyForecast={forecast}
+      />
+      <LifestyleSuggestions
+        weather={currentWeather}
+        hourlyForecast={hourlyForecast}
+        dailyForecast={forecast}
+        airQuality={airQuality}
       />
       <HourlyForecast forecasts={hourlyForecast} />
       <ForecastList

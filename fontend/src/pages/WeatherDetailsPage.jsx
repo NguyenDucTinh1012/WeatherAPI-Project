@@ -9,6 +9,7 @@ import {
 import useWeather from "../hooks/useWeather";
 import CurrentWeather from "../components/CurrentWeather";
 import AirQuality from "../components/AirQuality";
+import LifestyleSuggestions from "../components/LifestyleSuggestions";
 import WeatherAlerts from "../components/WeatherAlerts";
 import ForecastList from "../components/ForecastList";
 import SearchBar from "../components/SearchBar";
@@ -63,7 +64,6 @@ function WeatherDetailsPage() {
     searchCity,
     searchByLocation,
   } = useWeather();
-
   useEffect(() => {
     if (
       Number.isFinite(latitude)
@@ -171,6 +171,10 @@ function WeatherDetailsPage() {
           uvIndex: hourlyForecast[0]?.uvIndex,
           dewPoint: hourlyForecast[0]?.dewPoint,
         }}
+        pressureTrendHpa={hourlyForecast.length > 1
+          ? hourlyForecast[1].surfacePressureHpa
+            - hourlyForecast[0].surfacePressureHpa
+          : null}
       />
       <AirQuality
         airQuality={airQuality}
@@ -180,6 +184,12 @@ function WeatherDetailsPage() {
       <WeatherAlerts
         hourlyForecast={hourlyForecast}
         dailyForecast={forecast}
+      />
+      <LifestyleSuggestions
+        weather={currentWeather}
+        hourlyForecast={hourlyForecast}
+        dailyForecast={forecast}
+        airQuality={airQuality}
       />
       <HourlyForecast forecasts={hourlyForecast} />
       {forecast.length > 0 && (

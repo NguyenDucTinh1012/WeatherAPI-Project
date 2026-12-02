@@ -159,6 +159,224 @@ namespace BackEnd.Services
             };
         }
 
+        public async Task<WeatherResponseDTO<PollenForecastDTO>>
+            GetPollenForecastByCoordinatesAsync(
+                double lat,
+                double lon,
+                CancellationToken cancellationToken)
+        {
+            if (!double.IsFinite(lat) || lat < -90 || lat > 90
+                || !double.IsFinite(lon) || lon < -180 || lon > 180)
+            {
+                throw new ArgumentOutOfRangeException(
+                    nameof(lat),
+                    "Tọa độ không hợp lệ.");
+            }
+
+            var latitude = lat.ToString("R", CultureInfo.InvariantCulture);
+            var longitude = lon.ToString("R", CultureInfo.InvariantCulture);
+            var url =
+                "https://air-quality-api.open-meteo.com/v1/air-quality" +
+                $"?latitude={latitude}&longitude={longitude}" +
+                "&hourly=alder_pollen,birch_pollen,grass_pollen,mugwort_pollen,olive_pollen,ragweed_pollen" +
+                "&timezone=auto&forecast_days=4";
+            using var document = await GetOpenMeteoDataAsync(
+                url,
+                cancellationToken);
+
+            var root = document.RootElement;
+            var hourly = root.GetProperty("hourly");
+            var times = hourly.GetProperty("time");
+            var utcOffset = TimeSpan.FromSeconds(
+                root.GetProperty("utc_offset_seconds").GetInt32());
+            var now = DateTimeOffset.UtcNow;
+            var forecastEnd = now.AddHours(24);
+            var pollenTypes = new[]
+            {
+                ("alder_pollen", "Alder"),
+                ("birch_pollen", "Bạch dương"),
+                ("grass_pollen", "Cỏ"),
+                ("mugwort_pollen", "Ngải cứu"),
+                ("olive_pollen", "Ô liu"),
+                ("ragweed_pollen", "Cỏ phấn hương")
+            };
+            var results = new List<PollenTypeForecastDTO>();
+
+            foreach (var (propertyName, displayName) in pollenTypes)
+            {
+                double? peak = null;
+                DateTimeOffset? peakAt = null;
+                var values = hourly.GetProperty(propertyName);
+
+                for (var index = 0; index < times.GetArrayLength(); index++)
+                {
+                    var date = ParseLocalForecastTime(
+                        ReadArrayString(times, index),
+                        utcOffset);
+                    if (date < now || date > forecastEnd)
+                    {
+                        continue;
+                    }
+
+                    var value = ReadOptionalArrayDouble(values, index);
+                    if (value.HasValue && (!peak.HasValue || value.Value > peak.Value))
+                    {
+                        peak = value.Value;
+                        peakAt = date;
+                    }
+                }
+
+                if (peak.HasValue && peakAt.HasValue)
+                {
+                    results.Add(new PollenTypeForecastDTO(
+                        displayName,
+                        peak.Value,
+                        peakAt.Value));
+                }
+            }
+
+            var isAvailable = results.Count > 0;
+            var data = new PollenForecastDTO(
+                isAvailable,
+                results,
+                isAvailable
+                    ? null
+                    : "Nhà cung cấp chưa có dữ liệu phấn hoa tại địa điểm hoặc thời điểm này.");
+
+            return new WeatherResponseDTO<PollenForecastDTO>
+            {
+                Success = true,
+                Message = isAvailable
+                    ? "Lấy dự báo phấn hoa thành công."
+                    : "Không có dữ liệu phấn hoa cho địa điểm này.",
+                Data = data,
+                StatusCode = 200
+            };
+        }
+
+        public async Task<WeatherResponseDTO<MarineForecastDTO>>
+            GetMarineForecastByCoordinatesAsync(
+                double lat,
+                double lon,
+                CancellationToken cancellationToken)
+        {
+            if (!double.IsFinite(lat) || lat < -90 || lat > 90
+                || !double.IsFinite(lon) || lon < -180 || lon > 180)
+            {
+                throw new ArgumentOutOfRangeException(
+                    nameof(lat),
+                    "Tọa độ không hợp lệ.");
+            }
+
+            var latitude = lat.ToString("R", CultureInfo.InvariantCulture);
+            var longitude = lon.ToString("R", CultureInfo.InvariantCulture);
+            var url =
+                "https://marine-api.open-meteo.com/v1/marine" +
+                $"?latitude={latitude}&longitude={longitude}" +
+                "&hourly=wave_height,sea_surface_temperature,sea_level_height_msl,wave_period,wave_direction" +
+                "&timezone=auto&forecast_days=3";
+            using var document = await GetOpenMeteoDataAsync(
+                url,
+                cancellationToken);
+
+            var root = document.RootElement;
+            var hourlyData = root.GetProperty("hourly");
+            var times = hourlyData.GetProperty("time");
+            var utcOffset = TimeSpan.FromSeconds(
+                root.GetProperty("utc_offset_seconds").GetInt32());
+            var now = DateTimeOffset.UtcNow;
+            var hourlyForecast = new List<MarineHourDTO>();
+            var seaLevels = new List<(DateTimeOffset Date, double Value)>();
+            var isAvailable = false;
+
+            for (var index = 0; index < times.GetArrayLength(); index++)
+            {
+                var date = ParseLocalForecastTime(
+                    ReadArrayString(times, index),
+                    utcOffset);
+                var waveHeight = ReadOptionalArrayDouble(
+                    hourlyData.GetProperty("wave_height"),
+                    index);
+                var seaTemperature = ReadOptionalArrayDouble(
+                    hourlyData.GetProperty("sea_surface_temperature"),
+                    index);
+                var seaLevel = ReadOptionalArrayDouble(
+                    hourlyData.GetProperty("sea_level_height_msl"),
+                    index);
+                var wavePeriod = ReadOptionalArrayDouble(
+                    hourlyData.GetProperty("wave_period"),
+                    index);
+                var waveDirection = ReadOptionalArrayInt(
+                    hourlyData.GetProperty("wave_direction"),
+                    index);
+
+                if (date >= now && date <= now.AddHours(48))
+                {
+                    if (waveHeight.HasValue || seaTemperature.HasValue
+                        || seaLevel.HasValue || wavePeriod.HasValue)
+                    {
+                        isAvailable = true;
+                        if (date <= now.AddHours(24))
+                        {
+                            hourlyForecast.Add(new MarineHourDTO(
+                                date,
+                                waveHeight,
+                                seaTemperature,
+                                seaLevel,
+                                wavePeriod,
+                                waveDirection));
+                        }
+                    }
+
+                    if (seaLevel.HasValue)
+                    {
+                        seaLevels.Add((date, seaLevel.Value));
+                    }
+                }
+            }
+
+            var tideEvents = new List<TideEventDTO>();
+            for (var index = 1; index < seaLevels.Count - 1; index++)
+            {
+                var previous = seaLevels[index - 1];
+                var current = seaLevels[index];
+                var next = seaLevels[index + 1];
+
+                if (current.Value >= previous.Value && current.Value > next.Value)
+                {
+                    tideEvents.Add(new TideEventDTO(
+                        "High",
+                        current.Date,
+                        current.Value));
+                }
+                else if (current.Value <= previous.Value && current.Value < next.Value)
+                {
+                    tideEvents.Add(new TideEventDTO(
+                        "Low",
+                        current.Date,
+                        current.Value));
+                }
+            }
+
+            var data = new MarineForecastDTO(
+                isAvailable,
+                hourlyForecast,
+                tideEvents,
+                isAvailable
+                    ? null
+                    : "Nhà cung cấp chưa có dữ liệu biển tại tọa độ này.");
+
+            return new WeatherResponseDTO<MarineForecastDTO>
+            {
+                Success = true,
+                Message = isAvailable
+                    ? "Lấy dự báo hàng hải thành công."
+                    : "Không có dữ liệu biển cho địa điểm này.",
+                Data = data,
+                StatusCode = 200
+            };
+        }
+
         // Chuyển JSON thời tiết hiện tại thành DTO
         private CurrentWeatherDTO MapCurrentWeather(JsonElement root)
         {
@@ -274,7 +492,7 @@ namespace BackEnd.Services
                 "https://api.open-meteo.com/v1/forecast" +
                 $"?latitude={latitude}&longitude={longitude}" +
                 "&current=temperature_2m" +
-                "&hourly=temperature_2m,relative_humidity_2m,dew_point_2m,uv_index,precipitation_probability,rain,showers,weather_code,wind_speed_10m" +
+                "&hourly=temperature_2m,relative_humidity_2m,dew_point_2m,uv_index,precipitation_probability,rain,showers,weather_code,wind_speed_10m,surface_pressure,visibility" +
                 "&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,rain_sum,showers_sum,wind_speed_10m_max,uv_index_max" +
                 "&timezone=auto&forecast_days=7&wind_speed_unit=ms";
             using var forecastDocument = await GetOpenMeteoDataAsync(
@@ -322,6 +540,10 @@ namespace BackEnd.Services
                     ReadArrayDouble(hourlyData.GetProperty("temperature_2m"), index),
                     ReadArrayInt(hourlyData.GetProperty("relative_humidity_2m"), index),
                     ReadArrayDouble(hourlyData.GetProperty("wind_speed_10m"), index),
+                    ReadArrayDouble(hourlyData.GetProperty("surface_pressure"), index),
+                    (int)Math.Round(ReadArrayDouble(
+                        hourlyData.GetProperty("visibility"),
+                        index)),
                     ReadArrayInt(
                         hourlyData.GetProperty("precipitation_probability"),
                         index),
@@ -443,6 +665,36 @@ namespace BackEnd.Services
         private static string ReadArrayString(JsonElement array, int index)
         {
             return array[index].GetString() ?? string.Empty;
+        }
+
+        private static DateTimeOffset ParseLocalForecastTime(
+            string value,
+            TimeSpan utcOffset)
+        {
+            var localDate = DateTime.ParseExact(
+                value,
+                "yyyy-MM-dd'T'HH:mm",
+                CultureInfo.InvariantCulture,
+                DateTimeStyles.None);
+            return new DateTimeOffset(localDate, utcOffset);
+        }
+
+        private static double? ReadOptionalArrayDouble(
+            JsonElement array,
+            int index)
+        {
+            var value = array[index];
+            return value.ValueKind == JsonValueKind.Number
+                ? value.GetDouble()
+                : null;
+        }
+
+        private static int? ReadOptionalArrayInt(JsonElement array, int index)
+        {
+            var value = array[index];
+            return value.ValueKind == JsonValueKind.Number
+                ? (int)Math.Round(value.GetDouble())
+                : null;
         }
 
         private static int ReadArrayInt(JsonElement array, int index)

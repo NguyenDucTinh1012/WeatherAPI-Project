@@ -14,6 +14,7 @@ import {
   searchLocations,
 } from "../Services/weatherService";
 import AirQuality from "../components/AirQuality";
+import LifestyleSuggestions from "../components/LifestyleSuggestions";
 import WeatherAlerts from "../components/WeatherAlerts";
 import ForecastList from "../components/ForecastList";
 import HourlyForecast from "../components/HourlyForecast";
@@ -39,7 +40,6 @@ function Forecast() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const requestId = useRef(0);
-
   const loadAirQuality = useCallback(async (lat, lon, activeRequestId) => {
     setAirQuality(null);
     setAirQualityLoading(true);
@@ -74,7 +74,6 @@ function Forecast() {
     setAirQuality(null);
     setAirQualityLoading(false);
     setAirQualityError("");
-
     try {
       const locations = await searchLocations(searchTerm);
       if (!Array.isArray(locations) || locations.length === 0) {
@@ -301,6 +300,12 @@ function Forecast() {
             <PrecipitationChart forecasts={forecasts} />
           </Suspense>
           <HourlyForecast forecasts={hourlyForecast} />
+          <LifestyleSuggestions
+            weather={hourlyForecast[0]}
+            hourlyForecast={hourlyForecast}
+            dailyForecast={forecasts}
+            airQuality={airQuality}
+          />
           <ForecastList
             key={forecastCity}
             forecasts={forecasts}

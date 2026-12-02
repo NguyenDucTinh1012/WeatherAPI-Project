@@ -16,7 +16,7 @@ import { formatTime } from "../utils/weatherUtils";
 import { formatTemperature } from "../utils/weatherUtils";
 import useTemperatureUnit from "../hooks/useTemperatureUnit";
 
-function WeatherDetails({ weather }) {
+function WeatherDetails({ weather, pressureTrendHpa }) {
     const { unit } = useTemperatureUnit();
 
     if (!weather) {
@@ -86,7 +86,7 @@ function WeatherDetails({ weather }) {
             : []),
         ...(weather.visibilityMeters != null
             ? [{
-                label: "Tầm nhìn",
+                label: "Tầm nhìn xa",
                 value: `${(weather.visibilityMeters / 1000).toFixed(1)} km`,
                 icon: Eye
             }]
@@ -113,8 +113,13 @@ function WeatherDetails({ weather }) {
             }]
             : []),
         {
-            label: "Áp suất",
-            value: `${weather.pressure} hPa`,
+            label: pressureTrendHpa == null
+                ? "Áp suất"
+                : "Áp suất (xu hướng 3 giờ)",
+            value: `${weather.pressure} hPa`
+                + (pressureTrendHpa == null
+                    ? ""
+                    : ` · ${pressureTrendHpa >= 0 ? "+" : ""}${pressureTrendHpa.toFixed(1)} hPa`),
             icon: Gauge
         },
         {
@@ -132,6 +137,11 @@ function WeatherDetails({ weather }) {
     return (
         <section className="weather-details">
             <h2>Chi tiết thời tiết</h2>
+            {weather.visibilityMeters != null && weather.visibilityMeters < 1000 && (
+                <p className="weather-visibility-warning" role="status">
+                    Tầm nhìn dưới 1 km; chú ý sương mù và giảm tốc độ khi di chuyển.
+                </p>
+            )}
 
             <div className="details-grid">
                 {details.map((item) => {

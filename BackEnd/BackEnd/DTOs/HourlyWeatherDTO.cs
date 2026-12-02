@@ -7,6 +7,8 @@ public sealed record HourlyWeatherDTO(
     double Temperature,
     int Humidity,
     double WindSpeed,
+    double SurfacePressureHpa,
+    int VisibilityMeters,
     int PrecipitationProbability,
     double RainAmount,
     double DewPoint,

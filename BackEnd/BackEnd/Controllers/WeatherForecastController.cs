@@ -82,6 +82,116 @@ namespace BackEnd.Controllers
             }
         }
 
+        /// <summary>Gets pollen concentrations forecast for the next 24 hours.</summary>
+        [HttpGet("pollen")]
+        [ProducesResponseType(typeof(WeatherResponseDTO<PollenForecastDTO>), StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(StatusCodes.Status502BadGateway)]
+        [ProducesResponseType(StatusCodes.Status504GatewayTimeout)]
+        public async Task<IActionResult> GetPollenForecast(
+            [FromQuery] double? lat,
+            [FromQuery] double? lon,
+            CancellationToken cancellationToken)
+        {
+            if (!HasValidCoordinates(lat, lon))
+            {
+                return BadRequest(new
+                {
+                    success = false,
+                    message = "Vui lòng cung cấp tọa độ latitude và longitude hợp lệ."
+                });
+            }
+
+            try
+            {
+                var result = await _weatherService.GetPollenForecastByCoordinatesAsync(
+                    lat!.Value,
+                    lon!.Value,
+                    cancellationToken);
+
+                return StatusCode(result.StatusCode, result);
+            }
+            catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
+            {
+                return StatusCode(StatusCodes.Status504GatewayTimeout, new
+                {
+                    success = false,
+                    message = "Dự báo phấn hoa phản hồi quá thời gian chờ."
+                });
+            }
+            catch (HttpRequestException)
+            {
+                return StatusCode(StatusCodes.Status502BadGateway, new
+                {
+                    success = false,
+                    message = "Không thể lấy dữ liệu dự báo phấn hoa."
+                });
+            }
+            catch (JsonException)
+            {
+                return StatusCode(StatusCodes.Status502BadGateway, new
+                {
+                    success = false,
+                    message = "Dữ liệu dự báo phấn hoa trả về không hợp lệ."
+                });
+            }
+        }
+
+        /// <summary>Gets wave, sea temperature, and model-derived tide forecasts.</summary>
+        [HttpGet("marine")]
+        [ProducesResponseType(typeof(WeatherResponseDTO<MarineForecastDTO>), StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(StatusCodes.Status502BadGateway)]
+        [ProducesResponseType(StatusCodes.Status504GatewayTimeout)]
+        public async Task<IActionResult> GetMarineForecast(
+            [FromQuery] double? lat,
+            [FromQuery] double? lon,
+            CancellationToken cancellationToken)
+        {
+            if (!HasValidCoordinates(lat, lon))
+            {
+                return BadRequest(new
+                {
+                    success = false,
+                    message = "Vui lòng cung cấp tọa độ latitude và longitude hợp lệ."
+                });
+            }
+
+            try
+            {
+                var result = await _weatherService.GetMarineForecastByCoordinatesAsync(
+                    lat!.Value,
+                    lon!.Value,
+                    cancellationToken);
+
+                return StatusCode(result.StatusCode, result);
+            }
+            catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
+            {
+                return StatusCode(StatusCodes.Status504GatewayTimeout, new
+                {
+                    success = false,
+                    message = "Dự báo hàng hải phản hồi quá thời gian chờ."
+                });
+            }
+            catch (HttpRequestException)
+            {
+                return StatusCode(StatusCodes.Status502BadGateway, new
+                {
+                    success = false,
+                    message = "Không thể lấy dữ liệu dự báo hàng hải."
+                });
+            }
+            catch (JsonException)
+            {
+                return StatusCode(StatusCodes.Status502BadGateway, new
+                {
+                    success = false,
+                    message = "Dữ liệu dự báo hàng hải trả về không hợp lệ."
+                });
+            }
+        }
+
         // GET: api/weather/current?city=Hanoi
         // GET: api/weather/current?lat=21.0285&lon=105.8542
         [HttpGet("current")]
@@ -339,6 +449,18 @@ namespace BackEnd.Controllers
                     message = "Dữ liệu dự báo trả về không hợp lệ."
                 });
             }
+        }
+
+        private static bool HasValidCoordinates(double? lat, double? lon)
+        {
+            return lat.HasValue
+                && lon.HasValue
+                && double.IsFinite(lat.Value)
+                && lat.Value >= -90
+                && lat.Value <= 90
+                && double.IsFinite(lon.Value)
+                && lon.Value >= -180
+                && lon.Value <= 180;
         }
     }
 }

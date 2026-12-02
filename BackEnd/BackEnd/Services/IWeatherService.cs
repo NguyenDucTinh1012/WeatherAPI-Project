@@ -23,6 +23,18 @@ namespace BackEnd.Services
                 double lon,
                 CancellationToken cancellationToken);
 
+        Task<WeatherResponseDTO<PollenForecastDTO>>
+            GetPollenForecastByCoordinatesAsync(
+                double lat,
+                double lon,
+                CancellationToken cancellationToken);
+
+        Task<WeatherResponseDTO<MarineForecastDTO>>
+            GetMarineForecastByCoordinatesAsync(
+                double lat,
+                double lon,
+                CancellationToken cancellationToken);
+
         // Lấy dự báo thời tiết 7 ngày
         Task<WeatherResponseDTO<List<ForecastWeatherDTO>>>
             GetForecastAsync(string city, CancellationToken cancellationToken);
