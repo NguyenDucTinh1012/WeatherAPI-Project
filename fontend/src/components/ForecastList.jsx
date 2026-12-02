@@ -41,8 +41,6 @@ function ForecastList({
                 Dữ liệu dự báo từ{" "}
                 <a
                     href="https://open-meteo.com/"
-                    target="_blank"
-                    rel="noreferrer"
                 >
                     Open-Meteo
                 </a>
@@ -51,8 +49,6 @@ function ForecastList({
                         {" · "}Địa điểm từ{" "}
                         <a
                             href="https://www.openstreetmap.org/copyright"
-                            target="_blank"
-                            rel="noreferrer"
                         >
                             © OpenStreetMap contributors
                         </a>
@@ -63,8 +59,6 @@ function ForecastList({
                         {" · "}Địa danh từ{" "}
                         <a
                             href="https://www.geonames.org/"
-                            target="_blank"
-                            rel="noreferrer"
                         >
                             GeoNames
                         </a>

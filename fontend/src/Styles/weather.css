@@ -198,6 +198,256 @@
     overflow-wrap: anywhere;
 }
 
+/* AIR QUALITY */
+.air-quality-section {
+    margin-bottom: 35px;
+    padding: 22px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+}
+
+.air-quality-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 18px;
+}
+
+.air-quality-heading h2 {
+    margin-bottom: 5px;
+    font-size: 21px;
+}
+
+.air-quality-heading p,
+.air-quality-summary p,
+.air-quality-status {
+    color: var(--text-secondary);
+    font-size: 13px;
+}
+
+.air-quality-heading svg {
+    color: var(--primary);
+}
+
+.air-quality-summary {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 16px;
+    padding: 16px;
+    border-radius: 14px;
+    background: var(--surface-hover);
+}
+
+.air-quality-warning {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 16px;
+    padding: 14px 16px;
+    border: 1px solid #f97316;
+    border-radius: 12px;
+    background: rgba(249, 115, 22, 0.12);
+    color: #c2410c;
+}
+
+.air-quality-warning svg {
+    flex-shrink: 0;
+    margin-top: 1px;
+}
+
+.air-quality-warning strong {
+    display: block;
+    margin-bottom: 4px;
+}
+
+.air-quality-warning p {
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.air-quality-warning-5 {
+    border-color: var(--danger);
+    background: rgba(239, 68, 68, 0.12);
+    color: var(--danger);
+}
+
+.air-quality-index {
+    display: grid;
+    width: 62px;
+    height: 62px;
+    flex-shrink: 0;
+    place-content: center;
+    border-radius: 14px;
+    background: var(--success);
+    color: white;
+    text-align: center;
+}
+
+.air-quality-index span {
+    font-size: 11px;
+}
+
+.air-quality-index strong {
+    font-size: 22px;
+}
+
+.air-quality-summary h3 {
+    margin-bottom: 4px;
+    font-size: 17px;
+}
+
+.air-quality-level-2 .air-quality-index {
+    background: #84cc16;
+}
+
+.air-quality-level-3 .air-quality-index {
+    background: var(--warning);
+}
+
+.air-quality-level-4 .air-quality-index {
+    background: #f97316;
+}
+
+.air-quality-level-5 .air-quality-index {
+    background: var(--danger);
+}
+
+.air-quality-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+    gap: 10px;
+}
+
+.air-quality-pollutant {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 13px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+}
+
+.air-quality-pollutant span {
+    color: var(--text-secondary);
+    font-size: 12px;
+}
+
+.air-quality-pollutant strong {
+    font-size: 16px;
+}
+
+.air-quality-error {
+    color: var(--danger);
+}
+
+/* FORECAST ALERTS */
+.weather-alerts {
+    margin-bottom: 30px;
+}
+
+.weather-alerts-heading {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    margin-bottom: 12px;
+}
+
+.weather-alerts-heading svg {
+    color: var(--warning);
+}
+
+.weather-alerts-heading h2 {
+    font-size: 19px;
+}
+
+.weather-alerts-list {
+    display: grid;
+    gap: 10px;
+}
+
+.weather-alert {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 14px 16px;
+    border: 1px solid var(--warning);
+    border-radius: 12px;
+    background: rgba(245, 158, 11, 0.1);
+}
+
+.weather-alert svg {
+    flex-shrink: 0;
+    margin-top: 1px;
+    color: var(--warning);
+}
+
+.weather-alert h3 {
+    margin-bottom: 4px;
+    font-size: 14px;
+}
+
+.weather-alert p,
+.weather-alerts-disclaimer {
+    color: var(--text-secondary);
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.weather-alert-danger {
+    border-color: var(--danger);
+    background: rgba(239, 68, 68, 0.1);
+}
+
+.weather-alert-danger svg {
+    color: var(--danger);
+}
+
+.weather-alerts-disclaimer {
+    margin-top: 8px;
+    font-size: 11px;
+}
+
+.weather-alerts-empty {
+    margin-bottom: 12px;
+    color: var(--text-secondary);
+    font-size: 13px;
+}
+
+.weather-official-links {
+    margin-top: 14px;
+    padding: 14px 16px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--surface);
+}
+
+.weather-official-links h3 {
+    margin-bottom: 8px;
+    font-size: 14px;
+}
+
+.weather-official-links-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+}
+
+.weather-official-links a {
+    color: var(--primary);
+    font-size: 13px;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+
+.weather-official-links p {
+    margin-top: 8px;
+    color: var(--text-secondary);
+    font-size: 12px;
+    line-height: 1.5;
+}
+
 /* FORECAST */
 .forecast-section {
     margin-top: 35px;

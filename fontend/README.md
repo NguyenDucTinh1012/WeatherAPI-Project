@@ -2,7 +2,19 @@
 
 Frontend React/Vite của ứng dụng thời tiết. Giao diện gồm Dashboard, Explore
 Cities, Favorite Cities, dự báo 7 ngày, thời tiết theo giờ, biểu đồ nhiệt độ và
-lượng mưa, trang thời tiết chi tiết, cài đặt giao diện và đơn vị nhiệt độ.
+lượng mưa, bản đồ radar và các lớp gió/mưa/sóng/mây/dông, chất lượng không khí,
+cảnh báo dựa trên dự báo, nguồn cảnh báo chính thức, trang theo dõi bão, trang
+thời tiết chi tiết, cài đặt giao diện và đơn vị nhiệt độ.
+
+Radar dùng ảnh mưa RainViewer trong khoảng 2 giờ gần nhất. Các lớp gió/mưa/sóng/
+mây/dông dùng bản đồ nhúng Windy và dự báo ECMWF; lớp dông/sét là dự báo, không
+phải quan trắc sét trực tiếp. Cảnh báo mưa lớn/dông/nguy cơ ngập là ước tính từ
+dự báo, không thay thế thông báo chính thức. Liên kết đến trang cảnh báo chính
+thức của Trung tâm Dự báo KTTV Quốc gia, bộ theo dõi bão Windy và ứng dụng
+iHanoi được hiển thị trong phần cảnh báo. Ứng dụng chưa nhúng dữ liệu cảnh báo
+hoặc bản đồ ngập thời gian thực do chưa có API/nguồn cấp dữ liệu được xác nhận.
+Widget màn hình chính Android/iOS là các app native riêng; xem hướng dẫn tại
+[mobile/README](../mobile/README.md).
 
 ## Yêu cầu
 

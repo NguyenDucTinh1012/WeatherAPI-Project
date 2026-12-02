@@ -6,6 +6,7 @@ import {
   MapPin,
   Heart,
   Settings,
+  Radar,
 } from "lucide-react";
 
 const menuItems = [
@@ -13,6 +14,7 @@ const menuItems = [
   { label: "Weather Forecast", path: "/forecast", icon: CloudSun },
   { label: "Explore Cities", path: "/cities", icon: MapPin },
   { label: "Favorite Cities", path: "/favorites", icon: Heart },
+  { label: "Weather Radar", path: "/radar", icon: Radar },
   { label: "Settings", path: "/settings", icon: Settings },
 ];
 

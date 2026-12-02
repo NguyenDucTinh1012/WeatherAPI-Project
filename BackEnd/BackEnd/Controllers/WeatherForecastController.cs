@@ -1,4 +1,5 @@
-﻿using BackEnd.Services;
+﻿using BackEnd.DTOs;
+using BackEnd.Services;
 using Microsoft.AspNetCore.Mvc;
 using System.Text.Json;
 
@@ -13,6 +14,72 @@ namespace BackEnd.Controllers
         public WeatherController(IWeatherService weatherService)
         {
             _weatherService = weatherService;
+        }
+
+        /// <summary>Gets the air quality index and pollutant concentrations by coordinates.</summary>
+        [HttpGet("air-quality")]
+        [ProducesResponseType(typeof(WeatherResponseDTO<AirQualityDTO>), StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(StatusCodes.Status502BadGateway)]
+        [ProducesResponseType(StatusCodes.Status503ServiceUnavailable)]
+        [ProducesResponseType(StatusCodes.Status504GatewayTimeout)]
+        public async Task<IActionResult> GetAirQuality(
+            [FromQuery] double? lat,
+            [FromQuery] double? lon,
+            CancellationToken cancellationToken)
+        {
+            if (!lat.HasValue || !lon.HasValue
+                || !double.IsFinite(lat.Value) || lat < -90 || lat > 90
+                || !double.IsFinite(lon.Value) || lon < -180 || lon > 180)
+            {
+                return BadRequest(new
+                {
+                    success = false,
+                    message = "Vui lòng cung cấp tọa độ latitude và longitude hợp lệ."
+                });
+            }
+
+            try
+            {
+                var result = await _weatherService.GetAirQualityByCoordinatesAsync(
+                    lat.Value,
+                    lon.Value,
+                    cancellationToken);
+
+                return StatusCode(result.StatusCode, result);
+            }
+            catch (InvalidOperationException ex)
+            {
+                return StatusCode(StatusCodes.Status503ServiceUnavailable, new
+                {
+                    success = false,
+                    message = ex.Message
+                });
+            }
+            catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
+            {
+                return StatusCode(StatusCodes.Status504GatewayTimeout, new
+                {
+                    success = false,
+                    message = "Dịch vụ chất lượng không khí phản hồi quá thời gian chờ. Hãy thử lại."
+                });
+            }
+            catch (HttpRequestException)
+            {
+                return StatusCode(StatusCodes.Status502BadGateway, new
+                {
+                    success = false,
+                    message = "Không thể lấy dữ liệu chất lượng không khí."
+                });
+            }
+            catch (JsonException)
+            {
+                return StatusCode(StatusCodes.Status502BadGateway, new
+                {
+                    success = false,
+                    message = "Dữ liệu chất lượng không khí trả về không hợp lệ."
+                });
+            }
         }
 
         // GET: api/weather/current?city=Hanoi

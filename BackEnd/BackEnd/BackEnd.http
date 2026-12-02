@@ -1,5 +1,11 @@
 @BackEnd_HostAddress = http://localhost:5038
 
+### Get air quality by coordinates
+GET {{BackEnd_HostAddress}}/api/weather/air-quality?lat=21.0285&lon=105.8542
+Accept: application/json
+
+###
+
 GET {{BackEnd_HostAddress}}/weatherforecast/
 Accept: application/json
 

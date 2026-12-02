@@ -258,8 +258,6 @@ function Cities() {
             {hasOpenStreetMapResults && (
               <a
                 href="https://www.openstreetmap.org/copyright"
-                target="_blank"
-                rel="noreferrer"
               >
                 © OpenStreetMap contributors
               </a>
@@ -268,8 +266,6 @@ function Cities() {
             {hasGeoNamesResults && (
               <a
                 href="https://www.geonames.org/"
-                target="_blank"
-                rel="noreferrer"
               >
                 GeoNames
               </a>

@@ -8,10 +8,13 @@ import {
 } from "react";
 import { CalendarDays, MapPin, Search, Sparkles } from "lucide-react";
 import {
+  getAirQualityByCoordinates,
   getForecastOverview,
   getForecastOverviewByCoordinates,
   searchLocations,
 } from "../Services/weatherService";
+import AirQuality from "../components/AirQuality";
+import WeatherAlerts from "../components/WeatherAlerts";
 import ForecastList from "../components/ForecastList";
 import HourlyForecast from "../components/HourlyForecast";
 
@@ -30,9 +33,33 @@ function Forecast() {
   const [forecastSource, setForecastSource] = useState("");
   const [forecasts, setForecasts] = useState([]);
   const [hourlyForecast, setHourlyForecast] = useState([]);
+  const [airQuality, setAirQuality] = useState(null);
+  const [airQualityLoading, setAirQualityLoading] = useState(false);
+  const [airQualityError, setAirQualityError] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const requestId = useRef(0);
+
+  const loadAirQuality = useCallback(async (lat, lon, activeRequestId) => {
+    setAirQuality(null);
+    setAirQualityLoading(true);
+    setAirQualityError("");
+
+    try {
+      const result = await getAirQualityByCoordinates(lat, lon);
+      if (activeRequestId === requestId.current) {
+        setAirQuality(result);
+      }
+    } catch (requestError) {
+      if (activeRequestId === requestId.current) {
+        setAirQualityError(requestError.message);
+      }
+    } finally {
+      if (activeRequestId === requestId.current) {
+        setAirQualityLoading(false);
+      }
+    }
+  }, []);
 
   const loadForecast = useCallback(async (cityName) => {
     const searchTerm = cityName.trim();
@@ -44,6 +71,9 @@ function Forecast() {
     const activeRequestId = ++requestId.current;
     setLoading(true);
     setError("");
+    setAirQuality(null);
+    setAirQualityLoading(false);
+    setAirQualityError("");
 
     try {
       const locations = await searchLocations(searchTerm);
@@ -54,6 +84,11 @@ function Forecast() {
       }
 
       const location = locations[0];
+      void loadAirQuality(
+        location.latitude,
+        location.longitude,
+        activeRequestId,
+      );
       const result = await getForecastOverviewByCoordinates(
         location.latitude,
         location.longitude,
@@ -86,7 +121,7 @@ function Forecast() {
         setLoading(false);
       }
     }
-  }, []);
+  }, [loadAirQuality]);
 
   useEffect(() => {
     const activeRequestId = ++requestId.current;
@@ -124,12 +159,33 @@ function Forecast() {
         }
       });
 
+    searchLocations("Hanoi")
+      .then((locations) => {
+        if (activeRequestId !== requestId.current) {
+          return;
+        }
+
+        const location = locations[0];
+        if (location) {
+          void loadAirQuality(
+            location.latitude,
+            location.longitude,
+            activeRequestId,
+          );
+        }
+      })
+      .catch((requestError) => {
+        if (activeRequestId === requestId.current) {
+          setAirQualityError(requestError.message);
+        }
+      });
+
     return () => {
       if (activeRequestId === requestId.current) {
         requestId.current += 1;
       }
     };
-  }, []);
+  }, [loadAirQuality]);
 
   const handleSubmit = (event) => {
     event.preventDefault();
@@ -206,6 +262,16 @@ function Forecast() {
           <p>Đang tải dự báo cho {city}...</p>
         </div>
       )}
+
+      <AirQuality
+        airQuality={airQuality}
+        loading={airQualityLoading}
+        error={airQualityError}
+      />
+      <WeatherAlerts
+        hourlyForecast={hourlyForecast}
+        dailyForecast={forecasts}
+      />
 
       {!loading && forecasts.length > 0 && (
         <>

@@ -110,6 +110,55 @@ namespace BackEnd.Services
             };
         }
 
+        public async Task<WeatherResponseDTO<AirQualityDTO>>
+            GetAirQualityByCoordinatesAsync(
+                double lat,
+                double lon,
+                CancellationToken cancellationToken)
+        {
+            var apiKey = GetApiKey();
+            var latitude = lat.ToString("R", CultureInfo.InvariantCulture);
+            var longitude = lon.ToString("R", CultureInfo.InvariantCulture);
+            var url =
+                $"air_pollution?lat={latitude}&lon={longitude}" +
+                $"&appid={Uri.EscapeDataString(apiKey)}";
+
+            using var response = await _httpClient.GetAsync(url, cancellationToken);
+            if (!response.IsSuccessStatusCode)
+            {
+                throw new HttpRequestException(
+                    $"OpenWeather Air Pollution trả về lỗi: {(int)response.StatusCode}",
+                    null,
+                    response.StatusCode);
+            }
+
+            var json = await response.Content.ReadAsStringAsync(cancellationToken);
+            using var document = JsonDocument.Parse(json);
+            var item = document.RootElement.GetProperty("list")[0];
+            var components = item.GetProperty("components");
+            var main = item.GetProperty("main");
+            var data = new AirQualityDTO(
+                main.GetProperty("aqi").GetInt32(),
+                DateTimeOffset.FromUnixTimeSeconds(
+                    item.GetProperty("dt").GetInt64()),
+                components.GetProperty("co").GetDouble(),
+                components.GetProperty("no").GetDouble(),
+                components.GetProperty("no2").GetDouble(),
+                components.GetProperty("o3").GetDouble(),
+                components.GetProperty("so2").GetDouble(),
+                components.GetProperty("pm2_5").GetDouble(),
+                components.GetProperty("pm10").GetDouble(),
+                components.GetProperty("nh3").GetDouble());
+
+            return new WeatherResponseDTO<AirQualityDTO>
+            {
+                Success = true,
+                Message = "Lấy dữ liệu chất lượng không khí thành công.",
+                Data = data,
+                StatusCode = 200
+            };
+        }
+
         // Chuyển JSON thời tiết hiện tại thành DTO
         private CurrentWeatherDTO MapCurrentWeather(JsonElement root)
         {
@@ -225,8 +274,8 @@ namespace BackEnd.Services
                 "https://api.open-meteo.com/v1/forecast" +
                 $"?latitude={latitude}&longitude={longitude}" +
                 "&current=temperature_2m" +
-                "&hourly=temperature_2m,relative_humidity_2m,precipitation_probability,rain,showers,weather_code,wind_speed_10m" +
-                "&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,rain_sum,showers_sum,wind_speed_10m_max" +
+                "&hourly=temperature_2m,relative_humidity_2m,dew_point_2m,uv_index,precipitation_probability,rain,showers,weather_code,wind_speed_10m" +
+                "&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,rain_sum,showers_sum,wind_speed_10m_max,uv_index_max" +
                 "&timezone=auto&forecast_days=7&wind_speed_unit=ms";
             using var forecastDocument = await GetOpenMeteoDataAsync(
                 forecastUrl,
@@ -262,8 +311,10 @@ namespace BackEnd.Services
                     "yyyy-MM-dd'T'HH:mm",
                     CultureInfo.InvariantCulture,
                     DateTimeStyles.None);
-                var (description, icon) = MapWeatherCode(
-                    ReadArrayInt(hourlyData.GetProperty("weather_code"), index));
+                var weatherCode = ReadArrayInt(
+                    hourlyData.GetProperty("weather_code"),
+                    index);
+                var (description, icon) = MapWeatherCode(weatherCode);
 
                 hourly.Add(new HourlyWeatherDTO(
                     new DateTimeOffset(localDate, utcOffset),
@@ -276,6 +327,11 @@ namespace BackEnd.Services
                         index),
                     ReadArrayDouble(hourlyData.GetProperty("rain"), index)
                         + ReadArrayDouble(hourlyData.GetProperty("showers"), index),
+                    ReadArrayDouble(
+                        hourlyData.GetProperty("dew_point_2m"),
+                        index),
+                    ReadArrayDouble(hourlyData.GetProperty("uv_index"), index),
+                    weatherCode,
                     description,
                     icon));
             }
@@ -320,10 +376,10 @@ namespace BackEnd.Services
                     }
                 }
 
-                var (description, icon) = MapWeatherCode(
-                    ReadArrayInt(
-                        dailyData.GetProperty("weather_code"),
-                        dayIndex));
+                var weatherCode = ReadArrayInt(
+                    dailyData.GetProperty("weather_code"),
+                    dayIndex);
+                var (description, icon) = MapWeatherCode(weatherCode);
 
                 dailyForecast.Add(new ForecastWeatherDTO
                 {
@@ -347,6 +403,10 @@ namespace BackEnd.Services
                     WindSpeed = ReadArrayDouble(
                         dailyData.GetProperty("wind_speed_10m_max"),
                         dayIndex),
+                    UvIndexMax = ReadArrayDouble(
+                        dailyData.GetProperty("uv_index_max"),
+                        dayIndex),
+                    WeatherCode = weatherCode,
                     Description = description,
                     Icon = icon
                 });

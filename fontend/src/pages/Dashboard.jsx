@@ -4,6 +4,8 @@ import useWeather from "../hooks/useWeather";
 import SearchBar from "../components/SearchBar";
 import CurrentWeather from "../components/CurrentWeather";
 import WeatherDetails from "../components/WeatherDetails";
+import AirQuality from "../components/AirQuality";
+import WeatherAlerts from "../components/WeatherAlerts";
 import ForecastList from "../components/ForecastList";
 import HourlyForecast from "../components/HourlyForecast";
 
@@ -12,6 +14,9 @@ function Dashboard() {
   const [locationError, setLocationError] = useState("");
   const {
     currentWeather,
+    airQuality,
+    airQualityLoading,
+    airQualityError,
     forecast,
     hourlyForecast,
     loading,
@@ -70,7 +75,22 @@ function Dashboard() {
       {locationError && <p className="status-message">{locationError}</p>}
 
       <CurrentWeather weather={currentWeather} />
-      <WeatherDetails weather={currentWeather} />
+      <WeatherDetails
+        weather={currentWeather && {
+          ...currentWeather,
+          uvIndex: hourlyForecast[0]?.uvIndex,
+          dewPoint: hourlyForecast[0]?.dewPoint,
+        }}
+      />
+      <AirQuality
+        airQuality={airQuality}
+        loading={airQualityLoading}
+        error={airQualityError}
+      />
+      <WeatherAlerts
+        hourlyForecast={hourlyForecast}
+        dailyForecast={forecast}
+      />
       <HourlyForecast forecasts={hourlyForecast} />
       <ForecastList
         key={currentWeather?.city || "forecast"}

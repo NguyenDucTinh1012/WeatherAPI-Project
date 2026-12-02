@@ -25,8 +25,6 @@ function CurrentWeather({ weather }) {
                     Địa danh:{" "}
                     <a
                         href="https://www.openstreetmap.org/copyright"
-                        target="_blank"
-                        rel="noreferrer"
                     >
                         © OpenStreetMap contributors
                     </a>
@@ -37,8 +35,6 @@ function CurrentWeather({ weather }) {
                     Địa danh từ{" "}
                     <a
                         href="https://www.geonames.org/"
-                        target="_blank"
-                        rel="noreferrer"
                     >
                         GeoNames
                     </a>

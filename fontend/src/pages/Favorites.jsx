@@ -2,9 +2,11 @@ import { useEffect, useState } from "react";
 import { ArrowRight, Heart, MapPin, Thermometer } from "lucide-react";
 import { Link } from "react-router-dom";
 import {
+  getAirQualityByCoordinates,
   getCurrentWeather,
   getCurrentWeatherByCoordinates,
 } from "../Services/weatherService";
+import AirQuality from "../components/AirQuality";
 import { formatTemperature, getWeatherIcon } from "../utils/weatherUtils";
 import useTemperatureUnit from "../hooks/useTemperatureUnit";
 import {
@@ -28,29 +30,48 @@ function Favorites() {
       return undefined;
     }
 
-    Promise.allSettled(
-      favoriteCities.map((city) =>
-        Number.isFinite(city.latitude) && Number.isFinite(city.longitude)
-          ? getCurrentWeatherByCoordinates(city.latitude, city.longitude)
-          : getCurrentWeather(city.name),
-      ),
-    ).then((results) => {
+    const loadFavorite = async (city) => {
+      let weather = null;
+      let error = "";
+      let airQuality = null;
+      let airQualityError = "";
+
+      try {
+        weather = Number.isFinite(city.latitude) && Number.isFinite(city.longitude)
+          ? await getCurrentWeatherByCoordinates(city.latitude, city.longitude)
+          : await getCurrentWeather(city.name);
+      } catch (requestError) {
+        error = requestError instanceof Error
+          ? requestError.message
+          : String(requestError);
+      }
+
+      const latitude = Number.isFinite(city.latitude)
+        ? city.latitude
+        : weather?.latitude;
+      const longitude = Number.isFinite(city.longitude)
+        ? city.longitude
+        : weather?.longitude;
+
+      if (Number.isFinite(latitude) && Number.isFinite(longitude)) {
+        try {
+          airQuality = await getAirQualityByCoordinates(latitude, longitude);
+        } catch (requestError) {
+          airQualityError = requestError instanceof Error
+            ? requestError.message
+            : String(requestError);
+        }
+      }
+
+      return { city, weather, error, airQuality, airQualityError };
+    };
+
+    Promise.all(favoriteCities.map(loadFavorite)).then((results) => {
       if (!isCurrent) {
         return;
       }
 
-      setWeatherByCity(
-        results.map((result, index) => ({
-          city: favoriteCities[index],
-          weather: result.status === "fulfilled" ? result.value : null,
-          error:
-            result.status === "rejected"
-              ? result.reason instanceof Error
-                ? result.reason.message
-                : String(result.reason)
-              : "",
-        })),
-      );
+      setWeatherByCity(results);
       setLoading(false);
     });
 
@@ -126,8 +147,6 @@ function Favorites() {
                           <a
                             className="weather-location-attribution"
                             href="https://www.openstreetmap.org/copyright"
-                            target="_blank"
-                            rel="noreferrer"
                           >
                             © OpenStreetMap contributors
                           </a>
@@ -136,8 +155,6 @@ function Favorites() {
                           <a
                             className="weather-location-attribution"
                             href="https://www.geonames.org/"
-                            target="_blank"
-                            rel="noreferrer"
                           >
                             GeoNames
                           </a>
@@ -183,6 +200,14 @@ function Favorites() {
                     >
                       {error || "Đang tải thời tiết..."}
                     </p>
+                  )}
+
+                  {weatherResult && (
+                    <AirQuality
+                      airQuality={weatherResult.airQuality}
+                      loading={false}
+                      error={weatherResult.airQualityError}
+                    />
                   )}
                 </article>
               );

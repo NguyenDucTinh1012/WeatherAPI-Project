@@ -18,6 +18,10 @@
 
         public double WindSpeed { get; set; }
 
+        public double UvIndexMax { get; set; }
+
+        public int WeatherCode { get; set; }
+
         public string Description { get; set; } = string.Empty;
 
         public string Icon { get; set; } = string.Empty;

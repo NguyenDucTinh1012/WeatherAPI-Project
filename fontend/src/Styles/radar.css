@@ -1,0 +1,168 @@
+.radar-search-form {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.radar-search-form label {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 0 14px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--text-secondary);
+}
+
+.radar-search-form input {
+  width: 100%;
+  min-width: 0;
+  padding: 13px 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--text-primary);
+}
+
+.radar-search-form button,
+.radar-play-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 0 17px;
+  border-radius: 12px;
+  background: var(--primary);
+  color: #fff;
+  font-weight: 650;
+}
+
+.radar-search-form button:disabled,
+.radar-play-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.radar-map-panel {
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.radar-map {
+  width: 100%;
+  height: min(65vh, 620px);
+  min-height: 360px;
+  background: #dbeafe;
+}
+
+.radar-timeline {
+  display: grid;
+  grid-template-columns: auto minmax(100px, 1fr) minmax(120px, auto);
+  align-items: center;
+  gap: 14px;
+  padding: 14px 18px;
+}
+
+.radar-play-button {
+  min-height: 38px;
+}
+
+.radar-timeline input {
+  width: 100%;
+  accent-color: var(--primary);
+}
+
+.radar-timestamp {
+  color: var(--text-secondary);
+  font-size: 13px;
+  text-align: right;
+}
+
+.radar-error {
+  padding: 0 18px 14px;
+  color: var(--danger);
+  font-size: 13px;
+}
+
+.radar-disclaimer {
+  margin-top: 12px;
+  color: var(--text-secondary);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.radar-layer-switcher {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.radar-layer-switcher button {
+  min-height: 38px;
+  padding: 0 14px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text-secondary);
+  font-weight: 600;
+}
+
+.radar-layer-switcher button.is-selected {
+  border-color: var(--primary);
+  background: var(--primary);
+  color: #fff;
+}
+
+.windy-map-panel {
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.windy-map-frame {
+  display: block;
+  width: 100%;
+  height: min(65vh, 620px);
+  min-height: 360px;
+  border: 0;
+}
+
+.leaflet-container {
+  color: #172033;
+  font: inherit;
+}
+
+@media (max-width: 560px) {
+  .radar-search-form {
+    flex-direction: column;
+  }
+
+  .radar-search-form button {
+    min-height: 44px;
+  }
+
+  .radar-map {
+    min-height: 320px;
+  }
+
+  .windy-map-frame {
+    min-height: 320px;
+  }
+
+  .radar-timeline {
+    grid-template-columns: auto 1fr;
+    gap: 10px;
+  }
+
+  .radar-timestamp {
+    grid-column: 1 / -1;
+    text-align: left;
+  }
+}

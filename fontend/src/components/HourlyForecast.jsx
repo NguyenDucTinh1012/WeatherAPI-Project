@@ -1,4 +1,4 @@
-import { CloudRain, Droplets, Wind } from "lucide-react";
+import { CloudRain, Droplets, Sun, Wind } from "lucide-react";
 import { formatTemperature, getWeatherIcon } from "../utils/weatherUtils";
 import useTemperatureUnit from "../hooks/useTemperatureUnit";
 
@@ -46,6 +46,12 @@ function HourlyForecast({ forecasts }) {
               <Wind size={15} />
               <span>{Number(forecast.windSpeed).toFixed(1)} m/s</span>
             </div>
+            {Number.isFinite(forecast.uvIndex) && (
+              <div className="hourly-forecast-metric">
+                <Sun size={15} />
+                <span>UV {forecast.uvIndex.toFixed(1)}</span>
+              </div>
+            )}
           </article>
         ))}
       </div>

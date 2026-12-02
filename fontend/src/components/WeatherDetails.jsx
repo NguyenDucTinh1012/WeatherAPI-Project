@@ -9,7 +9,8 @@ import {
     Compass,
     Sunrise,
     Sunset,
-    Thermometer
+    Thermometer,
+    Sun
 } from "lucide-react";
 import { formatTime } from "../utils/weatherUtils";
 import { formatTemperature } from "../utils/weatherUtils";
@@ -27,6 +28,18 @@ function WeatherDetails({ weather }) {
         "Bắc", "Đông Bắc", "Đông", "Đông Nam",
         "Nam", "Tây Nam", "Tây", "Tây Bắc",
     ];
+    const humidityRatio = Math.min(100, Math.max(1, weather.humidity)) / 100;
+    const magnusValue = Math.log(humidityRatio)
+        + (17.62 * weather.temperature) / (243.12 + weather.temperature);
+    const estimatedDewPoint = (243.12 * magnusValue) / (17.62 - magnusValue);
+    const dewPoint = weather.dewPoint ?? estimatedDewPoint;
+    const uvLevel = (value) => {
+        if (value < 3) return "Thấp";
+        if (value < 6) return "Trung bình";
+        if (value < 8) return "Cao";
+        if (value < 11) return "Rất cao";
+        return "Cực cao";
+    };
     const details = [
         {
             label: "Cảm giác như",
@@ -38,6 +51,20 @@ function WeatherDetails({ weather }) {
             value: `${weather.humidity}%`,
             icon: Droplets
         },
+        {
+            label: weather.dewPoint != null
+                ? "Điểm sương"
+                : "Điểm sương (ước tính)",
+            value: formatTemperature(dewPoint, unit),
+            icon: Droplets
+        },
+        ...(weather.uvIndex != null
+            ? [{
+                label: "Chỉ số UV",
+                value: `${weather.uvIndex.toFixed(1)} · ${uvLevel(weather.uvIndex)}`,
+                icon: Sun
+            }]
+            : []),
         {
             label: "Tốc độ gió",
             value: `${weather.windSpeed} m/s`,

@@ -1,6 +1,7 @@
 
 import { useCallback, useRef, useState } from "react";
 import {
+  getAirQualityByCoordinates,
   getCurrentWeatherByCoordinates,
   getForecastOverviewByCoordinates,
   searchLocations,
@@ -9,17 +10,47 @@ import {
 export default function useWeather() {
   const requestId = useRef(0);
   const [currentWeather, setCurrentWeather] = useState(null);
+  const [airQuality, setAirQuality] = useState(null);
+  const [airQualityLoading, setAirQualityLoading] = useState(false);
+  const [airQualityError, setAirQualityError] = useState("");
   const [forecast, setForecast] = useState([]);
   const [hourlyForecast, setHourlyForecast] = useState([]);
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
+  const loadAirQuality = useCallback(async (lat, lon, activeRequestId) => {
+    setAirQuality(null);
+    setAirQualityLoading(true);
+    setAirQualityError("");
+
+    try {
+      const data = await getAirQualityByCoordinates(lat, lon);
+      if (activeRequestId === requestId.current) {
+        setAirQuality(data);
+      }
+    } catch (err) {
+      if (activeRequestId === requestId.current) {
+        setAirQualityError(err.message);
+      }
+    } finally {
+      if (activeRequestId === requestId.current) {
+        setAirQualityLoading(false);
+      }
+    }
+  }, []);
+
   const loadResolvedLocation = useCallback(async (
     location,
     searchText,
     activeRequestId,
   ) => {
+    void loadAirQuality(
+      location.latitude,
+      location.longitude,
+      activeRequestId,
+    );
+
     const [current, forecastData] = await Promise.all([
       getCurrentWeatherByCoordinates(
         location.latitude,
@@ -49,7 +80,7 @@ export default function useWeather() {
     setHourlyForecast(
       Array.isArray(forecastData?.hourly) ? forecastData.hourly : [],
     );
-  }, []);
+  }, [loadAirQuality]);
 
   const searchCity = useCallback(async (city) => {
     if (!city.trim()) {
@@ -59,6 +90,9 @@ export default function useWeather() {
 
     const activeRequestId = ++requestId.current;
     setCurrentWeather(null);
+    setAirQuality(null);
+    setAirQualityLoading(false);
+    setAirQualityError("");
     setForecast([]);
     setHourlyForecast([]);
     setLoading(true);
@@ -91,12 +125,17 @@ export default function useWeather() {
   const searchByLocation = useCallback(async (lat, lon, place) => {
     const activeRequestId = ++requestId.current;
     setCurrentWeather(null);
+    setAirQuality(null);
+    setAirQualityLoading(false);
+    setAirQualityError("");
     setForecast([]);
     setHourlyForecast([]);
     setLoading(true);
     setError("");
 
     try {
+      void loadAirQuality(lat, lon, activeRequestId);
+
       const current = await getCurrentWeatherByCoordinates(lat, lon);
       if (activeRequestId !== requestId.current) {
         return;
@@ -133,10 +172,13 @@ export default function useWeather() {
         setLoading(false);
       }
     }
-  }, []);
+  }, [loadAirQuality]);
 
   return {
     currentWeather,
+    airQuality,
+    airQualityLoading,
+    airQualityError,
     forecast,
     hourlyForecast,
     loading,

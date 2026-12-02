@@ -9,5 +9,8 @@ public sealed record HourlyWeatherDTO(
     double WindSpeed,
     int PrecipitationProbability,
     double RainAmount,
+    double DewPoint,
+    double UvIndex,
+    int WeatherCode,
     string Description,
     string Icon);

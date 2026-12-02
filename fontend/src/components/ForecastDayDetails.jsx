@@ -2,6 +2,7 @@ import {
   CloudRain,
   CloudSun,
   Droplets,
+  Sun,
   Thermometer,
   Wind,
 } from "lucide-react";
@@ -69,6 +70,11 @@ function ForecastDayDetails({ forecast }) {
           <Wind size={18} />
           <span>Gió mạnh nhất trong ngày</span>
           <strong>{Number(forecast.windSpeed ?? 0).toFixed(1)} m/s</strong>
+        </div>
+        <div>
+          <Sun size={18} />
+          <span>UV cao nhất trong ngày</span>
+          <strong>{Number(forecast.uvIndexMax ?? 0).toFixed(1)}</strong>
         </div>
       </div>
     </section>

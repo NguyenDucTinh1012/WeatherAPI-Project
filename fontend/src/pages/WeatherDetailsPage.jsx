@@ -8,6 +8,8 @@ import {
 } from "react-router-dom";
 import useWeather from "../hooks/useWeather";
 import CurrentWeather from "../components/CurrentWeather";
+import AirQuality from "../components/AirQuality";
+import WeatherAlerts from "../components/WeatherAlerts";
 import ForecastList from "../components/ForecastList";
 import SearchBar from "../components/SearchBar";
 import WeatherDetails from "../components/WeatherDetails";
@@ -51,6 +53,9 @@ function WeatherDetailsPage() {
   const [favorites, setFavorites] = useState(getFavoriteCities);
   const {
     currentWeather,
+    airQuality,
+    airQualityLoading,
+    airQualityError,
     forecast,
     hourlyForecast,
     loading,
@@ -160,7 +165,22 @@ function WeatherDetailsPage() {
       )}
 
       <CurrentWeather weather={currentWeather} />
-      <WeatherDetails weather={currentWeather} />
+      <WeatherDetails
+        weather={currentWeather && {
+          ...currentWeather,
+          uvIndex: hourlyForecast[0]?.uvIndex,
+          dewPoint: hourlyForecast[0]?.dewPoint,
+        }}
+      />
+      <AirQuality
+        airQuality={airQuality}
+        loading={airQualityLoading}
+        error={airQualityError}
+      />
+      <WeatherAlerts
+        hourlyForecast={hourlyForecast}
+        dailyForecast={forecast}
+      />
       <HourlyForecast forecasts={hourlyForecast} />
       {forecast.length > 0 && (
         <Suspense

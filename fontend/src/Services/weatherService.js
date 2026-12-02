@@ -67,6 +67,25 @@ export const getCurrentWeatherByCoordinates = async (lat, lon) => {
   }
 };
 
+export const getAirQualityByCoordinates = async (lat, lon) => {
+  try {
+    const response = await api.get("/weather/air-quality", {
+      params: { lat, lon },
+    });
+
+    return handleResponse(response);
+  } catch (error) {
+    if (error.response?.status === 404) {
+      throw new Error(
+        "Backend chưa có endpoint chất lượng không khí. Hãy khởi động lại Backend rồi thử lại.",
+        { cause: error },
+      );
+    }
+
+    return handleError(error);
+  }
+};
+
 export const searchLocations = async (query) => {
   try {
     const response = await api.get("/weather/locations/search", {
