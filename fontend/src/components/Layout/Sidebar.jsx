@@ -37,6 +37,7 @@ function Sidebar() {
               key={item.path}
               to={item.path}
               end={item.path === "/"}
+              aria-label={item.label}
               className={({ isActive }) =>
                 `menu-link ${isActive ? "active" : ""}`
               }
